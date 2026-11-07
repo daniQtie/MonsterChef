@@ -1,0 +1,3 @@
+[Vinegar] useCustomHeldPose = true
+heldLocalPos=(-0.0300, -0.0220, 0.0390)
+heldLocalEuler=(302.657, 15.842, 359.213)

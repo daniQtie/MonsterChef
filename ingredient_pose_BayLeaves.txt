@@ -1,0 +1,3 @@
+[BayLeaves] useCustomHeldPose = true
+heldLocalPos=(-0.0170, 0.0780, 0.0500)
+heldLocalEuler=(359.136, 263.660, 358.966)

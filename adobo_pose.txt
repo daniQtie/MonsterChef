@@ -1,0 +1,5 @@
+heldLocalPos=(-0.0722, -0.0094, 0.1034)
+heldLocalEuler=(324.262, 259.749, 86.380)
+heldGrip=0.214
+handHeldEuler=(340.181, 346.930, 306.400)
+overrideHandRotation=False

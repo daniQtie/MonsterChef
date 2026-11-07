@@ -1,0 +1,2 @@
+transform.localPosition=(0.1649, -0.2664, 0.4407)
+transform.localEulerAngles=(340.181, 346.930, 306.400)

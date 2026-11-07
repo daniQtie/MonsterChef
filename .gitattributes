@@ -1,0 +1,18 @@
+# ===== Git LFS — large binary assets (keeps the normal repo small, avoids GitHub's 100MB block) =====
+# Native plugins / libraries (the 108MB Firebase bundle lives here)
+*.bundle   filter=lfs diff=lfs merge=lfs -text
+*.so       filter=lfs diff=lfs merge=lfs -text
+*.dll      filter=lfs diff=lfs merge=lfs -text
+*.dylib    filter=lfs diff=lfs merge=lfs -text
+*.a        filter=lfs diff=lfs merge=lfs -text
+*.aar      filter=lfs diff=lfs merge=lfs -text
+
+# 3D models
+*.fbx      filter=lfs diff=lfs merge=lfs -text
+*.blend    filter=lfs diff=lfs merge=lfs -text
+
+# Force LF in text source so Windows/mac/Linux collaborators don't churn line endings
+*.cs       text eol=lf
+*.shader   text eol=lf
+*.json     text eol=lf
+*.md       text eol=lf

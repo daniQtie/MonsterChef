@@ -1,0 +1,3 @@
+[Garlic] useCustomHeldPose = true
+heldLocalPos=(-0.0120, -0.0040, 0.0930)
+heldLocalEuler=(1.279, 15.170, 359.575)

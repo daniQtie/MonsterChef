@@ -1,0 +1,5 @@
+[MC] Tripo chicken FBX inspection
+  mesh objects: 1
+  total verts: 998994
+  total tris ~ 1997968
+  tripo_node_e7550ff3  verts=998994  tris~1997968  dims=[0.98, 0.636, 0.404]
