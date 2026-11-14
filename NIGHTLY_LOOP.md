@@ -23,13 +23,20 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
   - Huwag `cd` sa loob ng `TestReports/` (nila-lock ng Windows ang folder).
 - Pagkatapos ng bawat milestone: commit sa `nightly/sinigang` (malinaw na message + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`),
   lagyan ng [x] ang milestone, isulat sa Log.
+- **HUWAG TUMIGIL NANG MAAGA.** Pagkatapos ng isang milestone, tumuloy AGAD sa susunod. Bawal tapusin ang session
+  (bawal ang huling mensahe/buod) hangga't walang tumatamang stop condition sa section 4. "Tapos na ang isang milestone"
+  ay HINDI stop condition.
 
 ## 3. Ang HUKOM ay ang test, hindi ang sarili mong sabi
 - Tapos lang ang milestone kapag pumasa ang "DONE" check nito (exit code / report), hindi dahil "mukhang ok".
 - Gabi-gabi: **Adobo PlaythroughTest dapat PASS pa rin** (regression). Kapag nasira mo ito → ayusin bago tumuloy.
 - BAWAL bawasan o luwagan ang mga check: huwag tanggalin/i-skip ang check, huwag baguhin ang expected na score/stars/errors,
   huwag i-catch ang failure para pumasa. Puwede lang MAGDAGDAG ng check.
-- Visual: tingnan ang screenshots (Read ang .png). Bawat bug na makita → screenshot link + kung saan titingin.
+- **[x] lang kapag LAHAT ng bahagi ng DONE check ay pumasa.** May kulang kahit isa → iwang `[ ]`, at isulat sa ilalim
+  ng milestone kung ano pa ang kulang (`KULANG: ...`).
+- Visual: TINGNAN ang screenshots bawat takbo (Read ang .png) — lahat ng bagong shots ng binagong scene + ang Result/
+  Inilapag/Naghahalo shots ng regression. Isulat sa ulat kung ILAN ang tiningnan. BAWAL isulat na "walang bug"
+  kung hindi tiningnan. Bawat bug na makita → screenshot link + kung saan titingin.
 
 ## 4. Kailan titigil (alinman ang mauna)
 - 90 minuto mula simula; o weekly usage +12 points mula simula; o 5-hour ≥ 80% (i-check ang usage pagkatapos ng bawat milestone).
@@ -46,7 +53,18 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 ## 6. Pagtatapos (LAGI, kahit huminto nang maaga)
 1. Commit ang natapos; `git checkout main` para bumalik si Niel sa main.
 2. Isulat ang ulat sa `TestReports/Nightly/<YYYY-MM-DD>.md` (Taglish, tawagin si Niel sa pangalan):
-   ano ang natapos (commit hashes), test results, bawat bug na may screenshot link (relative path) + kung saan titingin,
-   mga tanong, gaano karaming usage ang nagamit, ano ang susunod bukas.
+   - **Bakit huminto:** aling stop condition sa section 4 ang tumama (o aling "Bago magsimula" check ang pumalya).
+   - Ano ang natapos (commit hashes) at ano ang `KULANG` pa; test results (exit codes).
+   - Bawat bug na may screenshot link + kung saan titingin. Ang link ay RELATIVE SA ULAT: mula `TestReports/Nightly/`
+     → `../PlaythroughTest/10.png`, `../HandPose/HandPoseReport.png` (HINDI `HandPose/...`).
+   - Ilang screenshot ang tiningnan.
+   - Usage: weekly % at 5-hour % sa SIMULA at sa DULO, at oras ng simula/dulo.
+   - Mga tanong, at ano ang susunod bukas.
 3. Idagdag sa Log ng `NIGHTLY_PROGRESS.md` (sa `nightly/sinigang` branch, i-commit bago mag-checkout main).
 4. Huling mensahe ng session: maikling buod + link sa ulat.
+
+## 7. Mga paalala mula kay Niel (basahin bawat takbo; mas mataas kaysa NIGHTLY_PROGRESS.md)
+- 2026-11-15: **Hindi pa tapos ang S0** kahit naka-[x] sa NIGHTLY_PROGRESS.md — kulang pa ang screenshot framing
+  fix ng PlaythroughTest (hal. sa `TestReports/PlaythroughTest/16.png` nasa itaas at putol ang result card kahit
+  0° ang sabi ng test log; mukhang iba ang camera na kinukunan ng screenshot sa camera na ina-aim — `grab.headCamera`
+  vs. ang LeftEye na nagre-render sa laptop mode). Gawin muna ito, ibalik ang S0 sa `[ ]` hanggang pumasa, saka S1.
