@@ -22,6 +22,7 @@ public static class PlaythroughTest
     {
         EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredEditMode) EditorApplication.delayCall += PollDone; };
         EditorApplication.update += PollDone;   // fallback across domain reloads
+        EditorApplication.update += Watchdog;
     }
 
     [MenuItem("Tools/Monster Chef/Playthrough Test (Adobo)")]
@@ -43,7 +44,45 @@ public static class PlaythroughTest
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-testScene") scene = args[i + 1];
         PlayerPrefs.SetInt(ExitKey, 1); PlayerPrefs.Save();
-        EditorApplication.delayCall += () => Run(scene, true);
+        // Watchdog: an unattended run must NEVER hang (nobody is there to close Unity).
+        // Wall-clock deadline (UTC ticks) in SessionState: survives the Play-mode domain reload.
+        SessionState.SetString(DeadlineKey, System.DateTime.UtcNow.AddSeconds(WatchdogSeconds).Ticks.ToString());
+        EditorApplication.delayCall += () =>
+        {
+            try { Run(scene, true); }
+            catch (System.Exception e) { Quit(3, "Hindi nakapagsimula ang test: " + e.Message); }
+        };
+    }
+
+    const string DeadlineKey = "PlaythroughTest.Deadline";
+    const float WatchdogSeconds = 600f;   // 10 min: load + compile + both scenarios take ~3-4 min
+
+    /// Exit codes for the command line: 0 PASS, 2 FAIL, 3 could not start, 4 watchdog timeout.
+    static void Quit(int code, string why)
+    {
+        if (!string.IsNullOrEmpty(why)) Debug.LogError("[PlaythroughTest] " + why);
+        SessionState.EraseString(DeadlineKey);
+        PlayerPrefs.SetInt(ExitKey, 0); PlayerPrefs.Save();
+        EditorApplication.Exit(code);
+    }
+
+    static void Watchdog()
+    {
+        if (!long.TryParse(SessionState.GetString(DeadlineKey, ""), out long deadline) || deadline <= 0) return;
+        if (System.DateTime.UtcNow.Ticks > deadline)
+            Quit(4, $"Watchdog: hindi natapos ang test sa loob ng {WatchdogSeconds / 60f:F0} minuto");
+    }
+
+    /// Clear old output file by file; a locked file/folder is skipped instead of aborting the run.
+    static void CleanOutputDir()
+    {
+        string dir = PlaythroughTestRunner.Dir;
+        Directory.CreateDirectory(dir);
+        foreach (var f in Directory.GetFiles(dir))
+        {
+            try { File.Delete(f); }
+            catch (System.Exception e) { Debug.LogWarning($"[PlaythroughTest] Hindi mabura ang {f}: {e.Message}"); }
+        }
     }
 
     /// <summary>Entry point for any cooking scene (nightly loop / future dishes).</summary>
@@ -51,8 +90,7 @@ public static class PlaythroughTest
     {
         if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; Debug.Log("[PlaythroughTest] Stopped Play — run the menu again."); return; }
         if (!quiet && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (Directory.Exists(PlaythroughTestRunner.Dir)) Directory.Delete(PlaythroughTestRunner.Dir, true);
-        Directory.CreateDirectory(PlaythroughTestRunner.Dir);
+        CleanOutputDir();
         EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
         PlayerPrefs.SetInt(PlaythroughTestRunner.RunKey, 1);
         PlayerPrefs.SetInt(PlaythroughTestRunner.DoneKey, 0);
@@ -71,11 +109,10 @@ public static class PlaythroughTest
 
         if (PlayerPrefs.GetInt(ExitKey, 0) == 1)
         {
-            PlayerPrefs.SetInt(ExitKey, 0); PlayerPrefs.Save();
             bool pass = false;
             string json = Path.Combine(PlaythroughTestRunner.Dir, "result.json");
             if (File.Exists(json)) pass = JsonUtility.FromJson<PlaythroughTestRunner.Result>(File.ReadAllText(json)).pass;
-            EditorApplication.Exit(pass ? 0 : 2);
+            Quit(pass ? 0 : 2, null);
         }
     }
 

@@ -152,7 +152,11 @@ public class PlaythroughTestRunner : MonoBehaviour
             yield return Shot(sc, $"Tapos: step {idx + 1} {(rm.IsServeStep && rm.IsComplete ? "Serve" : type.ToString())} {req}");
         }
         if (fail == null && !rm.IsComplete) fail = "Hindi natapos ang recipe";
-        yield return Shot(sc, "Resulta");
+        if (fail == null) yield return CheckResultCard();
+        if (fail == null && safety != null)
+            foreach (var p in safety.PopupLog)
+                if (Array.IndexOf(ForbiddenPopups, p) >= 0) { fail = $"Maling pop-up lumabas: \"{p}\""; break; }
+        if (safety != null) Log("Mga pop-up: " + string.Join(" > ", safety.PopupLog));
         Finish(sc, fail);
     }
 
@@ -296,7 +300,8 @@ public class PlaythroughTestRunner : MonoBehaviour
             yield return Shot(null, "Hawak ang lutong ulam");
             yield return GoFace(cut != null ? cut.BoardSlot.position : pot.position + Vector3.forward, 1.0f);   // look at a counter
             GrabSystem.SimulateGrabPress();
-            yield return WaitUntil(() => rm.IsComplete, 4f, "ilapag ang ulam sa lamesa");
+            yield return WaitUntil(() => rm.IsComplete, 4f, "ilapag ang ulam sa lamesa"); if (fail != null) yield break;
+            yield return CheckPlacedDish(serve.platedAdobo);
         }
         else
         {
@@ -304,6 +309,66 @@ public class PlaythroughTestRunner : MonoBehaviour
             yield return WaitUntil(() => rm.IsComplete, 2f, "tapusin ang recipe");
         }
     }
+
+    /// The served dish must be visible, resting ON a surface (not floating / sunk / gone).
+    IEnumerator CheckPlacedDish(GameObject dish)
+    {
+        yield return new WaitForSeconds(0.6f);   // pop-in animation
+        if (dish == null || !dish.activeInHierarchy) { fail = "Nawala ang adobo pagkalapag (inactive)"; yield break; }
+        var rends = dish.GetComponentsInChildren<Renderer>();
+        if (rends.Length == 0) { fail = "Walang renderer ang inilapag na adobo"; yield break; }
+        Bounds b = rends[0].bounds; foreach (var r in rends) b.Encapsulate(r.bounds);
+
+        // What is under the dish?
+        string under = "wala"; float gap = 99f;
+        var hits = Physics.RaycastAll(b.center + Vector3.up * 0.05f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+        foreach (var h in hits)
+        {
+            if (h.collider.transform.IsChildOf(dish.transform)) continue;
+            under = h.collider.name; gap = b.min.y - h.point.y; break;
+        }
+        Vector3 vp = cam.WorldToViewportPoint(b.center);
+        Log($"Adobo nakalapag sa {b.center.x:F2},{b.center.y:F2},{b.center.z:F2} · laki {b.size.x:F2}x{b.size.y:F2}x{b.size.z:F2} m · " +
+            $"nasa ilalim: {under} (agwat {gap * 100f:F1} cm) · viewport {vp.x:F2},{vp.y:F2},{vp.z:F2}");
+        if (under == "wala") fail = "Walang surface sa ilalim ng inilapag na adobo";
+        else if (Mathf.Abs(gap) > 0.06f) fail = $"Hindi nakapatong ang adobo sa {under} (agwat {gap * 100f:F0} cm)";
+        else if (vp.z <= 0f || vp.x < 0.05f || vp.x > 0.95f || vp.y < 0.05f || vp.y > 0.95f)
+            cur.warnings.Add("Wala sa view ng player ang adobo pagkalapag (viewport " + vp.ToString("F2") + ")");
+
+        // Look at it for the record.
+        yield return GoFace(b.center, 0.8f);
+        yield return Shot(null, "Inilapag na adobo (dapat kita)");
+    }
+
+    /// The result card must appear, and never at the same time as a safety pop-up.
+    IEnumerator CheckResultCard()
+    {
+        var hud = FindFirstObjectByType<ScoreHUD>();
+        if (hud == null || hud.resultCard == null) { cur.warnings.Add("Walang ScoreHUD result card"); yield break; }
+        var pop = safety != null ? safety.popupRoot : null;
+        bool overlapped = false;
+        for (float t = 0f; t < 9f && !hud.ResultShown; t += Time.deltaTime) yield return null;
+        for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+        {
+            if (hud.resultCard.activeInHierarchy && pop != null && pop.activeInHierarchy) overlapped = true;
+            yield return null;
+        }
+        if (!hud.ResultShown) { fail = "Hindi lumabas ang result card"; yield break; }
+        if (overlapped) fail = "Nagpapatong ang result card at ang safety pop-up";
+        // Aim at the card's visual centre (its pivot is not centred).
+        Vector3 centre = hud.resultCard.transform.position;
+        if (hud.resultCard.transform is RectTransform rt)
+        {
+            var corners = new Vector3[4]; rt.GetWorldCorners(corners);
+            centre = (corners[0] + corners[2]) * 0.5f;
+        }
+        for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Aim(centre); yield return null; }
+        yield return Shot(null, "Result card");
+    }
+
+    // Pop-ups that mean a button press reached the wrong station.
+    static readonly string[] ForbiddenPopups = { "HINDI PA TAPOS ANG LUTO", "BITAWAN MUNA ANG HAWAK", "PATAY NA ANG GAS" };
 
     // ───────────────────────── helpers ─────────────────────────
 

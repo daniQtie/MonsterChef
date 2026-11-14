@@ -55,8 +55,23 @@ public class ScoreHUD : MonoBehaviour
         if (pillBorder) pillBorder.color = flashing ? Red : Gold;
         if (deltaText && !flashing && deltaText.text != "") deltaText.text = "";
 
-        if (rm.IsComplete && !resultShown) ShowResult();
+        if (rm.IsComplete && !resultShown)
+        {
+            // Let the last safety pop-up (e.g. "TAMA! PINATAY ANG GAS" / "NAKALIMUTANG PATAYIN ANG GAS")
+            // finish first — the card used to spawn on top of it and both became unreadable.
+            if (completeAt < 0f) completeAt = Time.time;
+            var sm = SafetyMonitor.Instance;
+            bool popupBusy = sm != null && sm.IsPopupShowing;
+            if (!popupBusy || Time.time - completeAt > maxWaitForPopup) ShowResult();
+        }
     }
+
+    [Tooltip("Max seconds the result card waits for a safety pop-up to close.")]
+    public float maxWaitForPopup = 6f;
+    float completeAt = -1f;
+
+    /// <summary>True once the result card is on screen (checked by the playthrough test).</summary>
+    public bool ResultShown => resultShown;
 
     void ShowResult()
     {

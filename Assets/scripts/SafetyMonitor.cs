@@ -125,10 +125,14 @@ public class SafetyMonitor : MonoBehaviour
         }
 
         // ACTION (C) on a sink / gas knob.
-        if (cam != null && grab.ActionButtonPressed())
+        // While a knife / sandok is held, C belongs to chop / stir — never to the sink or gas knob
+        // (the knob sits right in front of the pan, so starting to stir used to also "use" it and
+        // pop "HINDI PA TAPOS ANG LUTO"). Holding an ingredient, C is a pour → only the sink still
+        // answers (with its "BITAWAN MUNA ANG HAWAK" reminder).
+        if (cam != null && grab.ActionButtonPressed() && !grab.HoldingKnife && !grab.HoldingSpoon)
         {
             var st = SafetyStation.InView(cam.transform.position, cam.transform.forward);
-            if (st != null) Use(st);
+            if (st != null && !(grab.IsHoldingAnything && st.kind == SafetyStation.Kind.GasKnob)) Use(st);
         }
     }
 
@@ -296,8 +300,16 @@ public class SafetyMonitor : MonoBehaviour
 
     // ── Pop-up queue ──
 
+    /// <summary>True while a pop-up is on screen or waiting in the queue (ScoreHUD waits for it
+    /// before showing the result card, so the two never overlap).</summary>
+    public bool IsPopupShowing => (popupRoot != null && popupRoot.activeSelf) || queue.Count > 0;
+
+    /// <summary>Every pop-up title shown this scene, in order (checked by the playthrough test).</summary>
+    public readonly List<string> PopupLog = new List<string>();
+
     void Popup(string title, string body, Color col)
     {
+        PopupLog.Add(title);
         queue.Enqueue((title, body, col));
         if (popupRoot == null || !popupRoot.activeSelf) ShowNext();
     }
