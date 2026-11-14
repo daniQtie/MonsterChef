@@ -26,6 +26,17 @@ public class IngredientInteractable : MonoBehaviour, IGazeInteractable
     [Tooltip("ON = this ingredient uses its OWN Held Local Pos/Euler below (for items that sit too " +
              "high/far in the hand). OFF = uses the shared default (fine for most items).")]
     public bool useCustomHeldPose = false;
+
+    // ── How the realistic first-person hand holds this item (FirstPersonArms auto-grip) ──
+    public enum HandGrip { Auto, Wrap, Tray, Handle, None }
+    [Tooltip("Auto = decided from the item's size/shape (round/bottle -> Wrap, flat/big -> Tray). " +
+             "Handle = held by its handle (needs hasHandle, baked by the editor). None = keep heldLocalPos/Euler.")]
+    public HandGrip handGrip = HandGrip.Auto;
+    [HideInInspector] public bool hasHandle;
+    [Tooltip("Handle grip point, in the item's rotation frame (world metres from the pivot).")]
+    [HideInInspector] public Vector3 handlePoint;
+    [Tooltip("Unit direction from the grip point toward the handle END (rotation frame).")]
+    [HideInInspector] public Vector3 handleAxis;
     public Vector3 heldLocalPos = new Vector3(0.0133f, -0.0011f, -0.0338f);
     public Vector3 heldLocalEuler = new Vector3(1.279f, 15.170f, 359.575f);
 
@@ -82,7 +93,10 @@ public class IngredientInteractable : MonoBehaviour, IGazeInteractable
     }
     public void SetColliders(bool on) { foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = on; }
     public Vector3 HomePos => homeCaptured ? homePos : transform.position;
+    public Quaternion HomeRotation => homeCaptured ? homeRot : transform.rotation;
     public bool HomeCaptured => homeCaptured;
+    /// <summary>Undo hand-scale inflation without moving the item (used by the prep table).</summary>
+    public void RestoreOriginalScale() { if (scaleCaptured) transform.localScale = origLocalScale; }
 
     /// <summary>Apply the held pose (custom per-ingredient, or the shared default) while parented to the hand.</summary>
     public void ApplyHeldPose()
@@ -139,8 +153,10 @@ public class IngredientInteractable : MonoBehaviour, IGazeInteractable
 
     // VISIBLE: every ingredient that's out on a table (not held, not on the board) is
     // nameable, so the hover label shows for ALL of them regardless of the current step.
+    // Prep level: items inside a CLOSED ref/cabinet are hidden from gaze.
     public bool IsGazeVisible =>
-        isActiveAndEnabled && !heldBySystem && !placedOnBoard;
+        isActiveAndEnabled && !heldBySystem && !placedOnBoard
+        && (PrepLevelManager.Active == null || PrepLevelManager.Active.IsAccessible(this));
 
     // GRABBABLE — the player may freely pick up ANY ingredient during the hands-on steps
     // (Add / Measure / Cut). Dropping/pouring the WRONG one at the pot/bottle is how the -10
@@ -152,7 +168,10 @@ public class IngredientInteractable : MonoBehaviour, IGazeInteractable
     {
         get
         {
-            if (!IsGazeVisible || RM == null) return false;
+            if (!IsGazeVisible) return false;
+            // Prep level (no RecipeManager): everything is grabbable until it is on the table.
+            if (PrepLevelManager.Active != null) return !PrepLevelManager.Active.IsPlaced(this);
+            if (RM == null) return false;
             switch (RM.CurrentStepType)
             {
                 case RecipeManager.StepType.Add:

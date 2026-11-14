@@ -1,0 +1,91 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+/// <summary>
+/// Head-locked "SCORE 100" pill at the top-centre of the view (replaces the old wall board,
+/// which is hidden until the tutorial is built). Flashes red with a floating "-10" when
+/// points are deducted, and spawns a world-space RESULT card (score, stars, BACK TO MENU)
+/// in front of the player when the recipe completes.
+/// </summary>
+public class ScoreHUD : MonoBehaviour
+{
+    [Header("Pill")]
+    public TextMeshProUGUI scoreText;
+    public TextMeshProUGUI deltaText;
+    public Image pillBorder;
+
+    [Header("Result card (world-space, starts hidden)")]
+    public GameObject resultCard;
+    public TextMeshProUGUI resultTitle;
+    public TextMeshProUGUI resultBody;
+    public string menuScene = "MainMenu";
+
+    static readonly Color Gold = new Color(1f, 0.83f, 0.35f);
+    static readonly Color Red  = new Color(1f, 0.35f, 0.30f);
+
+    RecipeManager rm;
+    int last = int.MinValue;
+    float deltaUntil;
+    bool resultShown, loading;
+
+    void Start()
+    {
+        rm = FindFirstObjectByType<RecipeManager>();
+        if (resultCard) resultCard.SetActive(false);
+        if (deltaText) deltaText.text = "";
+    }
+
+    void Update()
+    {
+        if (rm == null) { rm = FindFirstObjectByType<RecipeManager>(); if (rm == null) return; }
+        int s = rm.Score;
+        if (last == int.MinValue) last = s;
+        if (s != last)
+        {
+            int d = s - last;
+            if (deltaText) { deltaText.text = (d > 0 ? "+" : "") + d; deltaText.color = d < 0 ? Red : new Color(0.55f, 0.9f, 0.55f); }
+            deltaUntil = Time.time + 1.6f;
+            last = s;
+        }
+
+        bool flashing = Time.time < deltaUntil;
+        if (scoreText) scoreText.text = $"SCORE  <color=#{(flashing ? "FF5A4D" : "FFD45A")}>{s}</color>";
+        if (pillBorder) pillBorder.color = flashing ? Red : Gold;
+        if (deltaText && !flashing && deltaText.text != "") deltaText.text = "";
+
+        if (rm.IsComplete && !resultShown) ShowResult();
+    }
+
+    void ShowResult()
+    {
+        resultShown = true;
+        if (resultCard == null) return;
+        if (resultTitle) resultTitle.text = $"{rm.RecipeName.ToUpper()} COMPLETE!";
+        if (resultBody)
+            resultBody.text = $"Score: <color=#FFD45A>{rm.Score}</color>     Rating: <color=#FFD45A>{new string('*', Mathf.Max(1, rm.Stars))}</color>\n" +
+                              $"<size=80%>Mga mali: {rm.ErrorCount}</size>";
+
+        var cam = Camera.main;
+        if (cam != null)
+        {
+            Vector3 fwd = cam.transform.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+            fwd.Normalize();
+            resultCard.transform.SetPositionAndRotation(cam.transform.position + fwd * 1.3f + Vector3.down * 0.05f,
+                                                        Quaternion.LookRotation(fwd));
+            var c = resultCard.GetComponent<Canvas>();
+            if (c != null) c.worldCamera = cam;
+        }
+        resultCard.SetActive(true);
+    }
+
+    /// <summary>BACK TO MENU button (GazeButton.onGaze).</summary>
+    public void BackToMenu()
+    {
+        if (loading) return;
+        loading = true;
+        SceneManager.LoadScene(menuScene);
+    }
+}

@@ -82,6 +82,12 @@ public class RecipeManager : MonoBehaviour
     int currentStep = 0;
     int score = 100;
     int errorCount = 0;
+
+    // Read-only views for the head-locked ScoreHUD / result card.
+    public int  Score      => score;
+    public int  ErrorCount => errorCount;
+    public bool IsComplete { get; private set; }
+    public int  Stars      { get; private set; }
     string recipeName;
     float startTime;
 
@@ -271,9 +277,24 @@ public class RecipeManager : MonoBehaviour
         if (feedbackText) feedbackText.text = "";
     }
 
+    /// <summary>Safety rule broken (SafetyMonitor): deduct points + count as an error.</summary>
+    public void ApplySafetyPenalty(int penalty, string reason)
+    {
+        if (penalty <= 0) return;
+        score = Mathf.Max(0, score - penalty);
+        errorCount++;
+        ShowFeedback($"SAFETY: {reason}  (-{penalty})", new Color(1f, 0.45f, 0.2f));
+        UpdateUI();
+    }
+
     void ShowCompletion()
     {
+        // Last safety check (e.g. gas left on) BEFORE the score/stars are computed + logged.
+        if (SafetyMonitor.Instance != null) SafetyMonitor.Instance.OnBeforeCompletion(this);
+
         int stars = (errorCount == 0) ? 3 : (errorCount <= 2 ? 2 : 1);
+        Stars = stars;
+        IsComplete = true;
         string starStr = new string('*', stars);
 
         if (instructionText)

@@ -57,6 +57,13 @@ public class AdoboServeToHand : MonoBehaviour
     RecipeManager rm;
     Vector3 origLocalScale, origWorldScale;
     bool holding;
+
+    /// <summary>The cooked dish while it is in the hand (null otherwise) — FirstPersonArms holds it palm-up.</summary>
+    public static Transform HeldDish { get; private set; }
+    /// <summary>World rotation of the dish lying flat (its "up" axis is the plate's up).</summary>
+    public static Quaternion DishRestRotation { get; private set; } = Quaternion.identity;
+    void LateUpdate() { HeldDish = holding && !editPose && platedAdobo != null ? platedAdobo.transform : null; DishRestRotation = Quaternion.Euler(placedWorldEuler); }
+    void OnDisable() { if (HeldDish == (platedAdobo ? platedAdobo.transform : null)) HeldDish = null; }
     bool done;
 
     void Awake()

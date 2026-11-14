@@ -66,6 +66,12 @@ public class GrabSystem : MonoBehaviour
     /// <summary>Exposes the platform-correct grab-button press so the serve flow can reuse it.</summary>
     public bool GrabButtonPressed() => Pressed(grabKeys);
 
+    /// <summary>ACTION (chop/pour, C) pressed this frame — used by SafetyMonitor for sink / gas knob.</summary>
+    public bool ActionButtonPressed() => Pressed(chopKeys);
+    public bool IsHoldingAnything => HoldingAnything;
+    public string HeldIngredientName => heldIng != null ? heldIng.ingredientName : null;
+    public IngredientInteractable HeldIngredient => heldIng;   // FirstPersonArms fits it into the palm
+
     /// <summary>The hand controller, so stations (e.g. StirStation) can drive its motion.</summary>
     public HandController Hand => handController;
 
@@ -180,7 +186,12 @@ public class GrabSystem : MonoBehaviour
             if (s < bestScore) { bestScore = s; best = t; }
         }
 
-        if (best == null) return;
+        if (best == null)
+        {
+            // Nothing to pick up → maybe the player is looking at a ref/cabinet door (prep level).
+            PrepContainerDoor.TryToggleInView(cp, cf, 3f, 35f);
+            return;
+        }
 
         if (best is KnifeGrabbable kg)
         {
@@ -207,6 +218,43 @@ public class GrabSystem : MonoBehaviour
         }
     }
 
+    /// <summary>Test helper (editor/MCP): put the knife in the hand as if grabbed.</summary>
+    public void ForceGrabKnife(KnifeGrabbable kg)
+    {
+        if (kg == null) return;
+        if (HoldingAnything) Release();
+        heldKnife = kg;
+        kg.EquipTo(Attach);
+        if (handController != null) handController.SetGrab(kg.grip);
+    }
+
+    /// <summary>Test helper (editor/MCP): drop whatever is held (same as pressing GRAB again).</summary>
+    public void ForceRelease() { if (HoldingAnything) Release(); }
+
+    /// <summary>Test helper (editor/MCP): put the sandok in the hand as if grabbed.</summary>
+    public void ForceGrabSpoon(SpoonGrabbable sg)
+    {
+        if (sg == null) return;
+        if (HoldingAnything) Release();
+        heldSpoon = sg;
+        sg.EquipTo(Attach);
+        if (handController != null) handController.SetGrab(sg.grip);
+    }
+
+    /// <summary>Test helper (editor/MCP): put this ingredient in the hand as if grabbed.</summary>
+    public void ForceGrab(IngredientInteractable ing)
+    {
+        if (ing == null) return;
+        if (HoldingAnything) Release();
+        heldIng = ing;
+        ing.CaptureHome();
+        ing.heldBySystem = true;
+        ing.SetColliders(false);
+        ing.transform.SetParent(Attach, false);
+        ing.ApplyHeldPose();
+        if (handController != null) handController.SetGrab(1f);
+    }
+
     void Release()
     {
         // Knife: just put it back.
@@ -231,6 +279,15 @@ public class GrabSystem : MonoBehaviour
         if (heldIng == null) return;
         var ing = heldIng;
         ing.transform.SetParent(null, true);   // detach from hand before placing/returning
+
+        // Prep level: set it down on the prep table (correct item stays, distractor flies home).
+        var prep = PrepLevelManager.Active;
+        if (prep != null && prep.PlayerAtTable(headCamera) && prep.TryPlace(ing))
+        {
+            heldIng = null;
+            if (handController != null) handController.SetGrab(0f);
+            return;
+        }
 
         bool atBoard = cutting != null && InUse(cutting.BoardSlot, boardUseRange);
         bool atPot = InUse(potTransform, potUseRange);

@@ -1,14 +1,14 @@
-// MonsterChef — progressive cross-section carve for the whole-chicken mesh.
+// MonsterChef — progressive PLANAR cut for a whole ingredient (chicken, garlic).
 //
-// The whole chicken ("dinde_Low", Standard/lambert1) is NOT hidden all-at-once on the
-// first chop anymore. Instead, each chop pushes one OBJECT-SPACE clip sphere (centered on
-// the revealed ChickenPart) into _ClipCenters/_ClipRadii. Fragments inside any active
-// sphere have their OUTER (front-facing) surface discarded, while the BACK-facing inner
-// wall is painted with _InteriorColor so the hole reads like a real cut cross-section of
-// raw meat instead of an empty void.
+// Each chop moves ONE object-space cut plane further into the mesh (SlicedIngredient):
+// everything on the far side of the plane (dot(n, p) > d) is discarded — front AND back
+// faces — so the cut-off part is really gone (no leftover shell). Back faces that remain
+// (the inside of the remaining part, seen through the cut) are painted _InteriorColor, and
+// SlicedIngredient adds a flat CAP mesh exactly on the plane (cross-section hull) so the
+// cut face reads as solid meat with no holes — even though the model's bottom is open.
 //
-// Built-in RP only (Unity 6000.3.14f1) — hand-written Surface Shader, no Shader Graph.
-// Driven by SlicedIngredient.cs (Chunks mode). See shader_clip_feasibility_report.md.
+// Up to 4 planes (_ClipPlanes[i] = (n.xyz, d)); usually only one is active.
+// Built-in RP only (Unity 6000.3.14f1) — hand-written Surface Shader.
 Shader "MonsterChef/ChickenCrossSection"
 {
     Properties
@@ -22,15 +22,12 @@ Shader "MonsterChef/ChickenCrossSection"
     }
     SubShader
     {
-        // AlphaTest queue: we use clip()/discard, so treat this as a cutout for sorting.
-        // Cull Off so the inner (back-facing) wall of the carved hole is visible.
         Tags { "RenderType"="Opaque" "Queue"="AlphaTest" }
         Cull Off
         LOD 200
 
         CGPROGRAM
-        // Standard PBR lighting to match the original whole-mesh look.
-        #pragma surface surf Standard fullforwardshadows vertex:vert
+        #pragma surface surf Standard fullforwardshadows vertex:vert addshadow
         #pragma target 3.0
 
         sampler2D _MainTex;
@@ -38,8 +35,8 @@ Shader "MonsterChef/ChickenCrossSection"
         struct Input
         {
             float2 uv_MainTex;
-            float3 objPos;          // object-space position (matches Chicken-GO local space)
-            float  facing : VFACE;  // >0 front-facing, <0 back-facing
+            float3 objPos;
+            float  facing : VFACE;
         };
 
         half  _Glossiness;
@@ -48,12 +45,8 @@ Shader "MonsterChef/ChickenCrossSection"
         fixed4 _InteriorColor;
         half  _InteriorSmoothness;
 
-        // Carve data — one sphere per revealed ChickenPart (max 9). Set from C#.
-        // _ClipCount is a float (not int) to avoid Unity's int/float property-sheet type
-        // conflict; we cast to int in the loop.
-        #define MAX_CLIPS 9
-        float4 _ClipCenters[MAX_CLIPS];   // .xyz = object-space center
-        float  _ClipRadii[MAX_CLIPS];
+        #define MAX_PLANES 4
+        float4 _ClipPlanes[MAX_PLANES];   // xyz = object-space normal (points to the REMOVED side), w = d
         float  _ClipCount;
 
         void vert(inout appdata_full v, out Input o)
@@ -64,32 +57,21 @@ Shader "MonsterChef/ChickenCrossSection"
 
         void surf(Input IN, inout SurfaceOutputStandard o)
         {
-            // BACK faces are always the raw-meat interior. They sit hidden behind the
-            // outer skin normally (occluded by the z-buffer), so they only become visible
-            // through a carved hole — and when they do, they read as solid red meat
-            // instead of a see-through/transparent void.
-            if (IN.facing <= 0)
+            int n = (int)_ClipCount;
+            [loop]
+            for (int i = 0; i < n; i++)
             {
-                o.Albedo = _InteriorColor.rgb;
+                if (dot(_ClipPlanes[i].xyz, IN.objPos) > _ClipPlanes[i].w) clip(-1);   // cut-off part: gone
+            }
+
+            if (IN.facing <= 0)   // inside of the remaining part (seen through the cut)
+            {
+                o.Albedo = _InteriorColor.rgb * 0.8;
                 o.Metallic = 0.0;
                 o.Smoothness = _InteriorSmoothness;
                 o.Alpha = 1.0;
                 return;
             }
-
-            // FRONT faces: is this fragment inside any carved region?
-            int clipCount = (int)_ClipCount;
-            bool inside = false;
-            [loop]
-            for (int i = 0; i < clipCount; i++)
-            {
-                float3 d = IN.objPos - _ClipCenters[i].xyz;
-                float r = _ClipRadii[i];
-                if (dot(d, d) < r * r) { inside = true; break; }
-            }
-
-            // Carved-away outer skin is removed (revealing the red interior behind it).
-            if (inside) clip(-1);
 
             fixed4 c = tex2D(_MainTex, IN.uv_MainTex) * _Color;
             o.Albedo = c.rgb;

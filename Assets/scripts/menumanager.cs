@@ -10,7 +10,7 @@ public class menumanager : MonoBehaviour
 
     void Start() { confirmPanel.SetActive(false); }
 
-    public void ShowAdobo() { Show("Let's cook Adobo?", "AdoboScene"); }
+    public void ShowAdobo() { Show("Let's cook Adobo?", "AdoboPrepScene"); }
     public void ShowSinigang() { Show("Let's cook Sinigang?", "SinigangScene"); }
     public void ShowKaldereta() { Show("Let's cook Kaldereta?", "KalderetaScene"); }
     public void ShowCurry() { Show("Let's cook Chicken Curry?", "CurryScene"); }

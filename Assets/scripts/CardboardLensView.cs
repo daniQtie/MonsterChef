@@ -50,8 +50,20 @@ public class CardboardLensView : MonoBehaviour
     public float lensSeparationMM = 64f;
     [Tooltip("Lens image size multiplier (1 = auto-fit to the lens spacing / screen).")]
     [Range(0.5f, 1.3f)] public float viewScale = 1f;
+    [Tooltip("Vertical shift of both eye images (ortho units, 1 = half the screen height). " +
+             "Set by the in-game lens calibration when the phone sits off-centre in the tray.")]
+    [Range(-0.3f, 0.3f)] public float verticalOffset = 0f;
     [Tooltip("Render-resolution multiplier per eye — higher = sharper through the lens, costs GPU.")]
-    [Range(1f, 2f)] public float supersample = 1.3f;
+    [Range(1f, 2f)] public float supersample = 1.5f;
+
+    // ── Saved lens calibration (LensCalibration screen, MainMenu) — applies in every scene ──
+    public const string PrefSep = "Lens.SepMM", PrefVOff = "Lens.VOffset";
+    public static bool HasSavedCalibration => PlayerPrefs.HasKey(PrefSep);
+    public static CardboardLensView Active { get; private set; }
+    public float DefaultSeparationMM { get; private set; }
+    public float CenterOffset { get; private set; }   // current eye-centre distance from screen centre (ortho units)
+    public float HalfSize { get; private set; }       // current eye image half-size (ortho units)
+    public Camera CompositeCamera => compCam;
     [Tooltip("MSAA on the eye RTs (1, 2, 4). 2 is a good mobile default.")]
     public int antiAliasing = 2;
     public bool showDivider = true;
@@ -67,6 +79,12 @@ public class CardboardLensView : MonoBehaviour
 
     void Awake()
     {
+        DefaultSeparationMM = lensSeparationMM;
+        if (HasSavedCalibration)
+        {
+            lensSeparationMM = PlayerPrefs.GetFloat(PrefSep, lensSeparationMM);
+            verticalOffset = PlayerPrefs.GetFloat(PrefVOff, verticalOffset);
+        }
         if (leftEye == null || rightEye == null)
         {
             foreach (var c in GetComponentsInChildren<Camera>(true))
@@ -86,9 +104,26 @@ public class CardboardLensView : MonoBehaviour
             return;
         }
         Build();
+        Active = this;
+        LensCalibration.EnsureFor(this);
     }
 
-    void OnDisable() { Teardown(); }
+    void OnDisable() { if (Active == this) Active = null; Teardown(); }
+
+    /// <summary>Live-apply new lens spacing / vertical shift (layout only, RTs are kept).</summary>
+    public void ApplyCalibration(float sepMM, float vOffset)
+    {
+        lensSeparationMM = Mathf.Clamp(sepMM, 50f, 80f);
+        verticalOffset = Mathf.Clamp(vOffset, -0.3f, 0.3f);
+        if (compCam != null) Layout();
+    }
+
+    public void SaveCalibration()
+    {
+        PlayerPrefs.SetFloat(PrefSep, lensSeparationMM);
+        PlayerPrefs.SetFloat(PrefVOff, verticalOffset);
+        PlayerPrefs.Save();
+    }
 
     // ─────────────────────────────────────────────────────────────────────
 
@@ -209,7 +244,11 @@ public class CardboardLensView : MonoBehaviour
 
         matL.mainTexture = rtL;
         matR.mainTexture = rtR;
+        Layout();
+    }
 
+    void Layout()
+    {
         // Ortho view: half-height = 1, half-width = aspect (in these units, H/2 px = 1).
         // Each eye image is centered under its PHYSICAL lens: lensSeparationMM converted
         // through the device dpi. On desktop/editor (no meaningful dpi) fall back to the
@@ -227,14 +266,18 @@ public class CardboardLensView : MonoBehaviour
         }
         else
         {
-            centerOffset = aspect * 0.5f;         // editor / unknown dpi: screen quarters
+            // editor / unknown dpi: screen quarters, scaled by the calibration so it can be previewed
+            centerOffset = aspect * 0.5f * (lensSeparationMM / Mathf.Max(1f, DefaultSeparationMM));
+            centerOffset = Mathf.Clamp(centerOffset, 0.35f, aspect - 0.35f);
         }
 
         // Half-size: as big as fits between the middle and the outer edge, capped by height.
-        float half = Mathf.Min(centerOffset * 0.96f, aspect - centerOffset, 1f) * viewScale;
+        float half = Mathf.Min(centerOffset * 0.96f, aspect - centerOffset, 1f - Mathf.Abs(verticalOffset)) * viewScale;
+        CenterOffset = centerOffset;
+        HalfSize = half;
 
-        quadL.localPosition = new Vector3(-centerOffset, 0f, 2f);
-        quadR.localPosition = new Vector3(+centerOffset, 0f, 2f);
+        quadL.localPosition = new Vector3(-centerOffset, verticalOffset, 2f);
+        quadR.localPosition = new Vector3(+centerOffset, verticalOffset, 2f);
         quadL.localScale = Vector3.one * half;
         quadR.localScale = Vector3.one * half;
 

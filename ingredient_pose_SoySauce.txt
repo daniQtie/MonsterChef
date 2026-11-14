@@ -1,3 +1,3 @@
 [SoySauce] useCustomHeldPose = true
-heldLocalPos=(-0.0200, -0.0170, 0.0640)
-heldLocalEuler=(289.508, 16.379, 358.728)
+heldLocalPos=(-0.1103, -0.0847, 0.0542)
+heldLocalEuler=(333.916, 18.489, 104.543)

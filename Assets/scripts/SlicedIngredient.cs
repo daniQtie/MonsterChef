@@ -231,14 +231,201 @@ public class SlicedIngredient : MonoBehaviour
         }
         clipMatInstance.SetColor("_InteriorColor", interiorColor);
         clipMatInstance.SetFloat("_ClipCount", 0f);
-        for (int i = 0; i < MAX_CLIPS; i++) { clipCentersBuf[i] = Vector4.zero; clipRadiiBuf[i] = clipRadius; }
-        clipMatInstance.SetVectorArray("_ClipCenters", clipCentersBuf);
-        clipMatInstance.SetFloatArray("_ClipRadii", clipRadiiBuf);
+        clipMatInstance.SetVectorArray("_ClipPlanes", new Vector4[4]);
+        SetupPlanarCut();
+    }
+
+    // ── Planar cut (real knife slices, no holes) ─────────────────────────────
+    // The cut plane starts at one end of the whole mesh's longest HORIZONTAL axis and moves
+    // 1/N of the length per chop (N = number of reveal events). The cut-off part is discarded
+    // by the shader; a flat CAP (convex hull of the mesh/plane intersection) is drawn on the
+    // plane so the cut face is solid meat even though the model's bottom is open.
+    Vector3 cutAxis;          // object space, points to the side being removed
+    float cutLo, cutHi;       // object-space extent along cutAxis
+    int cutTotal, cutDone;
+    Vector3[] meshVerts; int[] meshTris;
+    GameObject capGO; Mesh capMesh; Material capMat;
+    Vector3 objCenter;
+
+    void SetupPlanarCut()
+    {
+        var mf = wholeRenderer.GetComponent<MeshFilter>();
+        if (mf == null || mf.sharedMesh == null) return;
+        var m = mf.sharedMesh;
+        var b = m.bounds;
+        objCenter = b.center;
+        // Longest horizontal axis (in world) of the whole mesh.
+        float best = -1f; int ax = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 a = Vector3.zero; a[i] = 1f;
+            Vector3 w = wholeRenderer.transform.TransformVector(a * b.size[i]);
+            float score = w.magnitude * (1f - Mathf.Abs(w.normalized.y));
+            if (score > best) { best = score; ax = i; }
+        }
+        cutAxis = Vector3.zero; cutAxis[ax] = 1f;
+        cutLo = b.min[ax]; cutHi = b.max[ax];
+        meshBounds = b;
+        cutTotal = Mathf.Max(1, RemainingActions);
+        cutDone = 0;
+        try { meshVerts = m.vertices; meshTris = m.triangles; }
+        catch { meshVerts = null; meshTris = null; }   // not CPU-readable → no cap (still cuts)
+    }
+
+    /// <summary>World point on TOP of the ingredient where the next cut will happen (for the knife
+    /// hand), plus the cut-plane normal in world. False when there is no planar cut left.</summary>
+    Bounds meshBounds;
+
+    /// Before the first slice, pick the cut axis from the player's view: slices go from the
+    /// player's RIGHT to LEFT (knife hand on the right, blade pointing away, left hand holding
+    /// the left part) — like real cooking, instead of along the chicken's own long axis.
+    void ChooseCutAxisFromView()
+    {
+        if (cutDone > 0 || wholeRenderer == null) return;
+        var cam = Camera.main; if (cam == null) return;
+        Vector3 r = cam.transform.right; r.y = 0f; if (r.sqrMagnitude < 1e-4f) return; r.Normalize();
+        // Cut normal = the player's right turned ~35° toward the front → the blade (which lies in
+        // the plane) points forward-LEFT diagonally and the knife hand sits back-right, out of
+        // the middle of the view. Slices advance from the right end toward the left hand.
+        Vector3 w = Quaternion.AngleAxis(-cutDiagonal, Vector3.up) * r;
+        Vector3 axObj = wholeRenderer.transform.InverseTransformDirection(w);
+        if (axObj.sqrMagnitude < 1e-8f) return;
+        cutAxis = axObj.normalized;
+        float lo = float.MaxValue, hi = float.MinValue;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 c = meshBounds.center + Vector3.Scale(meshBounds.extents,
+                new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+            float d = Vector3.Dot(c, cutAxis); lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d);
+        }
+        // bounds corners overshoot the real mesh a bit → trim so the first slice isn't empty air
+        float trim = (hi - lo) * 0.08f;
+        cutLo = lo + trim; cutHi = hi - trim;
+    }
+
+    [Tooltip("Degrees the cut plane turns from the player's right toward the front (diagonal knife).")]
+    public float cutDiagonal = 35f;
+
+    public bool NextCutWorld(out Vector3 point, out Vector3 normal)
+    {
+        point = Vector3.zero; normal = Vector3.right;
+        if (wholeRenderer == null || !wholeRenderer.enabled || cutTotal <= 0 || cutDone >= cutTotal || clipMatInstance == null) return false;
+        ChooseCutAxisFromView();
+        float d = Mathf.Lerp(cutHi, cutLo, (cutDone + 1) / (float)cutTotal);
+        Vector3 local = objCenter + cutAxis * (d - Vector3.Dot(objCenter, cutAxis));
+        point = wholeRenderer.transform.TransformPoint(local);
+        point.y = wholeRenderer.bounds.max.y;
+        normal = wholeRenderer.transform.TransformDirection(cutAxis).normalized;
+        return true;
+    }
+
+    /// Advance the cut plane by one step. Returns the WORLD centre of the slab just cut off.
+    Vector3 AdvanceCut()
+    {
+        ChooseCutAxisFromView();
+        float prevD = Mathf.Lerp(cutHi, cutLo, cutDone / (float)cutTotal);
+        cutDone++;
+        float d = Mathf.Lerp(cutHi, cutLo, cutDone / (float)cutTotal);
+        if (clipMatInstance != null)
+        {
+            var planes = new Vector4[4];
+            planes[0] = new Vector4(cutAxis.x, cutAxis.y, cutAxis.z, d);
+            clipMatInstance.SetVectorArray("_ClipPlanes", planes);
+            clipMatInstance.SetFloat("_ClipCount", 1f);
+        }
+        if (cutDone < cutTotal) BuildCap(d); else if (capGO != null) capGO.SetActive(false);
+        Vector3 slab = objCenter; slab += cutAxis * ((prevD + d) * 0.5f - Vector3.Dot(objCenter, cutAxis));
+        return wholeRenderer.transform.TransformPoint(slab);
+    }
+
+    void BuildCap(float d)
+    {
+        if (meshVerts == null || meshTris == null) return;
+        // Plane basis
+        Vector3 n = cutAxis;
+        Vector3 u = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+        Vector3 v = Vector3.Cross(n, u);
+        var pts = new List<Vector2>();
+        for (int i = 0; i + 2 < meshTris.Length; i += 3)
+        {
+            Vector3 a = meshVerts[meshTris[i]], b = meshVerts[meshTris[i + 1]], c = meshVerts[meshTris[i + 2]];
+            float da = Vector3.Dot(a, n) - d, db = Vector3.Dot(b, n) - d, dc = Vector3.Dot(c, n) - d;
+            AddCross(a, b, da, db, u, v, pts); AddCross(b, c, db, dc, u, v, pts); AddCross(c, a, dc, da, u, v, pts);
+        }
+        if (pts.Count < 3) { if (capGO) capGO.SetActive(false); return; }
+        var hull = ConvexHull(pts);
+        if (hull.Count < 3) return;
+
+        if (capGO == null)
+        {
+            capGO = new GameObject("CutCap");
+            capGO.transform.SetParent(wholeRenderer.transform, false);
+            capMesh = new Mesh { name = "CutCap" };
+            capGO.AddComponent<MeshFilter>().sharedMesh = capMesh;
+            var mr = capGO.AddComponent<MeshRenderer>();
+            capMat = new Material(Shader.Find("Standard")) { name = "CutCap (instance)" };
+            capMat.color = interiorColor;
+            capMat.SetFloat("_Glossiness", 0.35f);
+            mr.sharedMaterial = capMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        capGO.SetActive(wholeRenderer.enabled);
+
+        // centre fan, slightly inside the remaining part (avoid z-fight with the clip edge)
+        Vector2 cen = Vector2.zero; foreach (var h in hull) cen += h; cen /= hull.Count;
+        Vector3 origin = n * (d - 0.0005f);
+        var verts = new List<Vector3> { origin + u * cen.x + v * cen.y };
+        foreach (var h in hull) verts.Add(origin + u * h.x + v * h.y);
+        var tris = new List<int>();
+        for (int i = 0; i < hull.Count; i++)
+        {
+            int a = 1 + i, b = 1 + (i + 1) % hull.Count;
+            tris.Add(0); tris.Add(a); tris.Add(b);   // both windings → visible from either side
+            tris.Add(0); tris.Add(b); tris.Add(a);
+        }
+        capMesh.Clear();
+        capMesh.SetVertices(verts);
+        capMesh.SetTriangles(tris, 0);
+        var nrm = new Vector3[verts.Count]; for (int i = 0; i < nrm.Length; i++) nrm[i] = n;
+        capMesh.normals = nrm;
+        capMesh.RecalculateBounds();
+    }
+
+    static void AddCross(Vector3 a, Vector3 b, float da, float db, Vector3 u, Vector3 v, List<Vector2> pts)
+    {
+        if ((da > 0f) == (db > 0f)) return;
+        float t = da / (da - db);
+        Vector3 p = Vector3.Lerp(a, b, t);
+        pts.Add(new Vector2(Vector3.Dot(p, u), Vector3.Dot(p, v)));
+    }
+
+    static List<Vector2> ConvexHull(List<Vector2> p)
+    {
+        p.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+        var h = new List<Vector2>();
+        for (int pass = 0; pass < 2; pass++)
+        {
+            int start = h.Count;
+            for (int k = 0; k < p.Count; k++)
+            {
+                var pt = pass == 0 ? p[k] : p[p.Count - 1 - k];
+                while (h.Count >= start + 2)
+                {
+                    Vector2 o = h[h.Count - 2], a = h[h.Count - 1];
+                    if ((a.x - o.x) * (pt.y - o.y) - (a.y - o.y) * (pt.x - o.x) <= 0f) h.RemoveAt(h.Count - 1); else break;
+                }
+                h.Add(pt);
+            }
+            h.RemoveAt(h.Count - 1);
+        }
+        return h;
     }
 
     void OnDestroy()
     {
         if (clipMatInstance != null) Destroy(clipMatInstance);
+        if (capMat != null) Destroy(capMat);
+        if (capMesh != null) Destroy(capMesh);
     }
 
     /// <summary>How many "reveal events" are still available (drives required-chop count).</summary>
@@ -298,7 +485,7 @@ public class SlicedIngredient : MonoBehaviour
                     if (r != null) { sum += r.bounds.center; summed++; }
                 }
             }
-            if (useCarve && summed > 0) AddCarveAtWorld(sum / summed);
+            if (useCarve) AdvanceCut();   // garlic: one clean slice per chop
             // Once all bits are revealed, hide the now-fully-carved shell.
             if (queue.Count == 0 && wholeRenderer != null) wholeRenderer.enabled = false;
             return true;
@@ -311,8 +498,14 @@ public class SlicedIngredient : MonoBehaviour
             if (t != null)
             {
                 t.gameObject.SetActive(true);
-                // Carve the whole mesh where this piece sits, revealing the solid chunk.
-                if (useCarve) AddCarveFor(t);
+                // Slice one slab off the whole chicken; the cut piece starts where that slab
+                // was (then flies to the plate), so it reads as "this is the piece I cut".
+                if (useCarve)
+                {
+                    Vector3 slab = AdvanceCut();
+                    var pr = t.GetComponentInChildren<Renderer>(true);
+                    if (pr != null) t.position += slab - pr.bounds.center;
+                }
                 // Keep the chunk in place so its solid meat fills the carved hole (no
                 // see-through). Only pop it aside if explicitly requested (legacy look).
                 if (!keepChunksInPlace) StartCoroutine(PopChunk(t));
@@ -341,8 +534,13 @@ public class SlicedIngredient : MonoBehaviour
     {
         if (wholeRenderer == null) yield break;
         wholeRenderer.enabled = false;
+        if (capGO != null) capGO.SetActive(false);
         yield return new WaitForSeconds(briefHideOnChopSec);
-        if (wholeRenderer != null && queue.Count > 0) wholeRenderer.enabled = true;
+        if (wholeRenderer != null && queue.Count > 0)
+        {
+            wholeRenderer.enabled = true;
+            if (capGO != null && cutDone > 0 && cutDone < cutTotal) capGO.SetActive(true);
+        }
         briefHideRoutine = null;
     }
 

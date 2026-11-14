@@ -39,6 +39,8 @@ public class CuttingStation : MonoBehaviour
 
     public Transform BoardSlot => boardSlot != null ? boardSlot : transform;
     public bool HasPlaced => placed != null;
+    /// <summary>The ingredient currently on the board (FirstPersonArms rests the left hand on it while chopping).</summary>
+    public IngredientInteractable Placed => placed;
 
     /// <summary>Called by GrabSystem when the cut-target ingredient is released onto the board.</summary>
     public void OnIngredientPlaced(IngredientInteractable ing)
@@ -84,6 +86,7 @@ public class CuttingStation : MonoBehaviour
     public void DoChop()
     {
         if (!IsCutStep || placed == null) return;
+        SafetyMonitor.NotifyChop();   // −10 once if hands weren't washed first
         if (hand != null) hand.PlayChop();
         slices++;
 

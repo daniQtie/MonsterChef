@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f476b1fc3a5c744f934fe14bf9d73a7, type: 3}
+  m_Name: HandPoseLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::HandPoseLibrary
+  entries:
+  - key: Knife (tool)
+    overrideHand: 1
+    handPos: {x: -0.012, y: 0.105, z: 0.055}
+    handEuler: {x: -71, y: -2, z: -4}
+    overrideFingers: 1
+    curls:
+    - 0.612
+    - 0.901
+    - 0.913
+    - 0.821
+    - 0.758
+    thumbOppose: 68.7
+    thumbCurlScale: 0.565
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: Sandok (tool)
+    overrideHand: 1
+    handPos: {x: -0.016, y: -0.118999995, z: 0.039}
+    handEuler: {x: -62, y: 6, z: 2}
+    overrideFingers: 1
+    curls:
+    - 0.503
+    - 0.92
+    - 0.883
+    - 1
+    - 0.868
+    thumbOppose: 104.8
+    thumbCurlScale: 0.858
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: BayLeaves
+    overrideHand: 1
+    handPos: {x: -0.137, y: -0.081999995, z: -0.061}
+    handEuler: {x: -27, y: 3, z: -82}
+    overrideFingers: 1
+    curls:
+    - 0.461
+    - 0.549
+    - 0.42717004
+    - 0.718
+    - 0.66
+    thumbOppose: 81.9
+    thumbCurlScale: 0.298
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: Chicken
+    overrideHand: 1
+    handPos: {x: 0.15, y: -0.029000001, z: 0.15}
+    handEuler: {x: 3, y: -7, z: 30}
+    overrideFingers: 1
+    curls:
+    - 0.291
+    - 0.291
+    - 0.291
+    - 0.291
+    - 0.291
+    thumbOppose: 43.1
+    thumbCurlScale: 0.893
+    overrideItem: 1
+    itemPos: {x: -0.14741875, y: -0.044791277, z: 0.15449795}
+    itemEuler: {x: -0.000018171224, y: 0.0000053958593, z: 90}
+  - key: Garlic
+    overrideHand: 1
+    handPos: {x: -0.05, y: -0.036, z: 0.15}
+    handEuler: {x: -33, y: -7, z: -62}
+    overrideFingers: 1
+    curls:
+    - 1
+    - 0.626
+    - 0.471
+    - 0.548
+    - 0.548
+    thumbOppose: 45
+    thumbCurlScale: 0.618
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: Pan
+    overrideHand: 1
+    handPos: {x: -0.109, y: -0.098000005, z: 0.15}
+    handEuler: {x: -66, y: 50, z: -8}
+    overrideFingers: 1
+    curls:
+    - 0.991
+    - 0.972
+    - 0.975
+    - 1
+    - 1
+    thumbOppose: 58.2
+    thumbCurlScale: 0.617
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: SoySauce
+    overrideHand: 1
+    handPos: {x: -0.087, y: -0.068, z: 0.025}
+    handEuler: {x: 41, y: -4, z: 24}
+    overrideFingers: 1
+    curls:
+    - 0.129
+    - 0.822
+    - 0.822
+    - 0.822
+    - 0.822
+    thumbOppose: 25
+    thumbCurlScale: 0.622
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: Vinegar
+    overrideHand: 1
+    handPos: {x: -0.072, y: -0.06, z: 0.024}
+    handEuler: {x: -31, y: -7, z: 18}
+    overrideFingers: 1
+    curls:
+    - 0.466
+    - 0.641
+    - 0.66212165
+    - 0.66212165
+    - 0.66212165
+    thumbOppose: 45
+    thumbCurlScale: 0.75
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}

@@ -56,3 +56,8 @@ Thumbs.db
 
 # Node (research_figures helper deps)
 node_modules/
+
+# Android native build cache + Unity crash-recovery scenes (machine-local)
+/.utmp/
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta

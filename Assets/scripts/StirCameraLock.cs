@@ -61,9 +61,51 @@ public class StirCameraLock : MonoBehaviour
         freePos = cameraRig.position;
         freeRot = cameraRig.rotation;
 
+        Vector3 aPos = anchor.position; Quaternion aRot = anchor.rotation;
+        if (anchor == chopPovAnchor) CloseChopPose(ref aPos, ref aRot);
+
         float e = Mathf.SmoothStep(0f, 1f, blend);
         cameraRig.SetPositionAndRotation(
-            Vector3.Lerp(freePos, anchor.position, e),
-            Quaternion.Slerp(freeRot, anchor.rotation, e));
+            Vector3.Lerp(freePos, aPos, e),
+            Quaternion.Slerp(freeRot, aRot, e));
     }
+
+    [Header("Close-up while cutting (lean over the board)")]
+    [Tooltip("Lean in over the ingredient on the board while chopping — close enough for the left " +
+             "hand to hold it, and a real zoom on small things like garlic.")]
+    public bool closeUpChop = true;
+    public float chopBack = 0.38f, chopUp = 0.45f;          // chicken / big items
+    public float smallChopBack = 0.40f, smallChopUp = 0.47f; // garlic / small items (mild zoom — closer made the knife hand fill the view)
+    public float smallItemSize = 0.12f;
+    CuttingStation cutting;
+    Vector3 chopPosSm; Quaternion chopRotSm; bool chopSmInit;
+
+    void CloseChopPose(ref Vector3 pos, ref Quaternion rot)
+    {
+        if (!closeUpChop) return;
+        if (cutting == null) cutting = FindFirstObjectByType<CuttingStation>();
+        var ing = cutting != null ? cutting.Placed : null;
+        if (ing == null) { chopSmInit = false; chopFor = null; return; }
+        // Frame the shot ONCE per item (the item shrinks while it is cut → a live re-frame made
+        // the camera drift/rotate between chops).
+        if (chopFor == ing && chopSmInit) { pos = chopPosSm; rot = chopRotSm; return; }
+        chopFor = ing;
+        bool has = false; Bounds b = new Bounds(ing.transform.position, Vector3.zero);
+        foreach (var r in ing.GetComponentsInChildren<Renderer>(false))
+        {
+            if (!r.enabled) continue;
+            if (!has) { b = r.bounds; has = true; } else b.Encapsulate(r.bounds);
+        }
+        if (!has) return;
+        bool small = Mathf.Max(b.size.x, b.size.z) < smallItemSize;
+        Vector3 c = new Vector3(b.center.x, b.max.y, b.center.z);
+        Vector3 dir = rot * Vector3.forward; dir.y = 0f;         // the anchor's viewing direction
+        if (dir.sqrMagnitude < 1e-4f) dir = c - pos; dir.y = 0f;
+        dir.Normalize();
+        Vector3 p = c - dir * (small ? smallChopBack : chopBack) + Vector3.up * (small ? smallChopUp : chopUp);
+        Quaternion q = Quaternion.LookRotation((c - Vector3.up * 0.02f) - p, Vector3.up);
+        chopPosSm = p; chopRotSm = q; chopSmInit = true;
+        pos = p; rot = q;
+    }
+    IngredientInteractable chopFor;
 }

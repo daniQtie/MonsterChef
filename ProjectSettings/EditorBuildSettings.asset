@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Kitchen Scene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
   - enabled: 1
+    path: Assets/Scenes/AdoboPrepScene.unity
+    guid: a8841790812918a47b2f0571ca0c30df
+  - enabled: 1
     path: Assets/Scenes/AdoboScene.unity
     guid: 0533c7614ea1e554d8f72b5e89ed4e65
   - enabled: 1

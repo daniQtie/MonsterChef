@@ -32,6 +32,7 @@ public class GazeButton : MonoBehaviour
 
     void Update()
     {
+        if (LensCalibration.IsOpen) { timer = 0f; if (fillImage) fillImage.fillAmount = 0; return; }   // LENS SETUP open
         if (gazing)
         {
             timer += Time.deltaTime;

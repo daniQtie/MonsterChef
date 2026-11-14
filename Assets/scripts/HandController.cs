@@ -63,6 +63,9 @@ public class HandController : MonoBehaviour
     public bool editRestPose = false;
 
     Quaternion restLocalRot;   // tuned rest pose (set by FixHandOrientation)
+    /// <summary>Rest local rotation (before the chop/stir/pour swing offset). FirstPersonArms builds
+    /// its held-item hand frames against this so the swing still moves the hand.</summary>
+    public Quaternion RestLocalRotation => restLocalRot;
     Vector3    restLocalPos;   // captured rest position (for the stir orbit offset)
     float      stirOrbitAngle; // advances while the Stir motion is active
     float      stirOrbitBlend; // 0..1 ease so the orbit fades in/out, no snap
@@ -158,8 +161,31 @@ public class HandController : MonoBehaviour
     /// <summary>[Legacy] plays one stir cycle — kept for callers that expect it.</summary>
     public void PlayStirOnce() => StartMotion(Stir);
 
-    void StartMotion(Motion m) { current = m; motionTime = 0f; activeMotion = m.name; }
-    void StopMotion() { current = null; activeMotion = "(none)"; }
+    void StartMotion(Motion m)
+    {
+        // Blend in from wherever the hand is (no snap into the stir dip).
+        blendFrom = transform.localRotation * Quaternion.Inverse(restLocalRot);
+        blendT = 0f;
+        current = m; motionTime = 0f; activeMotion = m.name;
+    }
+    void StopMotion()
+    {
+        // Stopping a LOOP (stir) mid-swing used to snap the hand from the 22° dip straight back
+        // to rest ("nabebend / pangit ang galaw after stir") — fade out from the last offset instead.
+        if (current != null && current.loop)
+        {
+            blendFrom = transform.localRotation * Quaternion.Inverse(restLocalRot);
+            blendT = 0f;
+        }
+        else blendT = 1f;
+        current = null; activeMotion = "(none)";
+    }
+
+    // Smooth in/out between rest and a motion (fixes the snap at stir start/stop).
+    Quaternion blendFrom = Quaternion.identity;
+    float blendT = 1f;
+    [Tooltip("Seconds to ease into / out of a looping motion (stir).")]
+    public float motionBlendTime = 0.3f;
 
     void CaptureFingerJoints()
     {
@@ -240,12 +266,16 @@ public class HandController : MonoBehaviour
         }
 
         // ── Layer 1: whole-hand motion onto the root ──
+        blendT = Mathf.Min(1f, blendT + Time.deltaTime / Mathf.Max(0.01f, motionBlendTime));
+        float be = blendT * blendT * (3f - 2f * blendT);
         if (current != null)
         {
             motionTime += Time.deltaTime * Mathf.Max(0.01f, motionSpeed);
             float dur = current.Duration;
             float te = current.loop ? Mathf.Repeat(motionTime, dur) : motionTime;
-            transform.localRotation = MotionOffset(Sample(current, te)) * restLocalRot;
+            Quaternion off = MotionOffset(Sample(current, te));
+            if (current.loop) off = Quaternion.Slerp(blendFrom, off, be);   // ease into the stir
+            transform.localRotation = off * restLocalRot;
             if (!current.loop && motionTime >= dur)
             {
                 transform.localRotation = restLocalRot;   // settle exactly on rest
@@ -254,7 +284,8 @@ public class HandController : MonoBehaviour
         }
         else
         {
-            transform.localRotation = restLocalRot;
+            // ease out of a stopped loop instead of snapping to rest
+            transform.localRotation = Quaternion.Slerp(blendFrom, Quaternion.identity, be) * restLocalRot;
         }
 
         // ── Layer 1b: circular position orbit (only while stirring) ──

@@ -182,7 +182,25 @@ public class WebRTCStreamer : MonoBehaviour
         // Everything EXCEPT the WebRTC-hidden layer (heavy-motion FX like the stove flame).
         streamCamera.cullingMask = ~(1 << WebRTCHiddenLayer);
         streamCamera.targetTexture = renderTexture;
-        streamCamera.enabled = true;
+        // Rendered MANUALLY in LateUpdate at maxFramerate (see RenderStreamFrame), not every
+        // frame: the encoder only sends maxFramerate fps, so drawing the whole scene a third
+        // time at the game's 60 fps just stole phone GPU from the two eye cameras.
+        streamCamera.enabled = false;
+        streamCamera.allowMSAA = false;
+        streamCamera.allowHDR = false;
+        streamCamera.useOcclusionCulling = false;
+    }
+
+    float nextStreamRender;
+
+    void RenderStreamFrame()
+    {
+        if (streamCamera == null || renderTexture == null) return;
+        float interval = 1f / Mathf.Max(1f, maxFramerate);
+        if (Time.unscaledTime < nextStreamRender) return;
+        // Keep a steady cadence, but don't try to "catch up" after a long hitch.
+        nextStreamRender = Mathf.Max(nextStreamRender + interval, Time.unscaledTime);
+        streamCamera.Render();
     }
 
     void LateUpdate()
@@ -198,6 +216,7 @@ public class WebRTCStreamer : MonoBehaviour
         {
             streamCamera.transform.position = trackedCamera.transform.position;
             streamCamera.transform.rotation = trackedCamera.transform.rotation;
+            RenderStreamFrame();
         }
     }
 
@@ -336,7 +355,9 @@ public class WebRTCStreamer : MonoBehaviour
         if (videoTrack != null) { videoTrack.Dispose(); videoTrack = null; }
         if (pc != null) { pc.Close(); pc.Dispose(); pc = null; }
 
-        if (streamCamera != null) streamCamera.targetTexture = null;
+        // Disabled + no target: before this, the shadow camera kept rendering the whole scene to
+        // the screen every frame after the teacher ended the stream (wasted GPU).
+        if (streamCamera != null) { streamCamera.targetTexture = null; streamCamera.enabled = false; }
         if (renderTexture != null) { renderTexture.Release(); Destroy(renderTexture); renderTexture = null; }
     }
 }

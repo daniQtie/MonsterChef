@@ -31,6 +31,9 @@ public class StirStation : MonoBehaviour
 
     bool IsStirStep => rm != null && rm.CurrentStepType == RecipeManager.StepType.Stir;
 
+    /// <summary>Test helper (editor / MCP): start or stop stirring as if the action button was clicked.</summary>
+    public void DebugSetStirring(bool on) { stirring = on; }
+
     void Update()
     {
         bool stir = IsStirStep;

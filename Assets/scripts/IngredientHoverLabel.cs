@@ -30,7 +30,7 @@ public class IngredientHoverLabel : MonoBehaviour
     [Tooltip("Meters above the ingredient's bounds top the label floats.")]
     public float verticalOffset = 0.08f;
     [Tooltip("World-space height (meters) the text is sized to.")]
-    public float worldHeight = 0.06f;
+    public float worldHeight = 0.085f;   // was 0.06 — too small to read through the VR lens
 
     Canvas canvas;
     RectTransform rect;
@@ -74,6 +74,7 @@ public class IngredientHoverLabel : MonoBehaviour
         text.text = "";
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 90f;
+        text.fontStyle = FontStyles.Bold;
         text.color = Color.white;
         text.enableWordWrapping = false;
         var trt = text.rectTransform;
