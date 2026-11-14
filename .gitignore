@@ -61,3 +61,6 @@ node_modules/
 /.utmp/
 /[Aa]ssets/_Recovery/
 /[Aa]ssets/_Recovery.meta
+
+# Automated test output (PlaythroughTest reports + screenshots)
+/TestReports/

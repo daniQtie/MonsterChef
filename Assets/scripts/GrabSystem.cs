@@ -64,10 +64,24 @@ public class GrabSystem : MonoBehaviour
     [HideInInspector] public bool serveHoldActive;
 
     /// <summary>Exposes the platform-correct grab-button press so the serve flow can reuse it.</summary>
-    public bool GrabButtonPressed() => Pressed(grabKeys);
+    public bool GrabButtonPressed() => Pressed(grabKeys) || SimGrab;
 
     /// <summary>ACTION (chop/pour, C) pressed this frame — used by SafetyMonitor for sink / gas knob.</summary>
-    public bool ActionButtonPressed() => Pressed(chopKeys);
+    public bool ActionButtonPressed() => Pressed(chopKeys) || SimAction;
+
+#if UNITY_EDITOR
+    // ── Simulated button presses (EDITOR ONLY — PlaythroughTestRunner) ──
+    // A press requested now is seen by EVERY script during the NEXT frame's Update (like GetKeyDown),
+    // so the test drives the real grab / chop / pour / stir / sink / gas / serve code paths.
+    static int simGrabFrame = -1, simActionFrame = -1;
+    public static void SimulateGrabPress()   => simGrabFrame   = Time.frameCount + 1;
+    public static void SimulateActionPress() => simActionFrame = Time.frameCount + 1;
+    static bool SimGrab   => simGrabFrame   == Time.frameCount;
+    static bool SimAction => simActionFrame == Time.frameCount;
+#else
+    static bool SimGrab   => false;
+    static bool SimAction => false;
+#endif
     public bool IsHoldingAnything => HoldingAnything;
     public string HeldIngredientName => heldIng != null ? heldIng.ingredientName : null;
     public IngredientInteractable HeldIngredient => heldIng;   // FirstPersonArms fits it into the palm
@@ -128,7 +142,7 @@ public class GrabSystem : MonoBehaviour
         // Context-sensitive action button:
         //   holding knife  + at the board -> chop
         //   holding bottle + at the pot   -> pour (Measure step)
-        if (Pressed(chopKeys))
+        if (ActionButtonPressed())
         {
             if (heldKnife != null && cutting != null) cutting.DoChop();
             else if (heldIng != null && rm != null && rm.CurrentStepType == RecipeManager.StepType.Measure
@@ -149,7 +163,7 @@ public class GrabSystem : MonoBehaviour
             }
         }
 
-        if (Pressed(grabKeys))
+        if (GrabButtonPressed())
         {
             if (!HoldingAnything) TryGrab();
             else Release();
@@ -358,6 +372,7 @@ public class GrabSystem : MonoBehaviour
     /// <summary>True while the action (chop/pour/stir) button is held this frame.</summary>
     public bool IsActionHeld()
     {
+        if (SimAction) return true;
         if (chopKeys == null) return false;
         for (int i = 0; i < chopKeys.Length; i++) if (Input.GetKey(chopKeys[i])) return true;
         return false;

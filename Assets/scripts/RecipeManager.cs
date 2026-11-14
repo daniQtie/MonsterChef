@@ -91,6 +91,12 @@ public class RecipeManager : MonoBehaviour
     string recipeName;
     float startTime;
 
+    /// <summary>Set by the editor-only PlaythroughTestRunner so automated test runs never write
+    /// fake results to Firestore / the CSV / PlayerPrefs. Always false in real play.</summary>
+    public static bool SuppressResultLogging;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => SuppressResultLogging = false;
+
     int measureCount = 0;  // Measure step: how many tbsp poured so far
     public int MeasureCount => measureCount;
 
@@ -305,6 +311,8 @@ public class RecipeManager : MonoBehaviour
 
         if (nextStepButton)  nextStepButton.SetActive(false);
         if (completionPanel) completionPanel.SetActive(true);
+
+        if (SuppressResultLogging) { Debug.Log($"[RecipeManager] Test run — result NOT logged ({recipeName} {score}, {stars}*)"); return; }
 
         // Save result for thesis data (local PlayerPrefs)
         PlayerPrefs.SetInt($"Score_{recipeName}", score);
