@@ -14,7 +14,7 @@ public class HandPoseReportRunner : MonoBehaviour
 {
 #if UNITY_EDITOR
     public const string RunKey = "HandPoseReport.Run", DoneKey = "HandPoseReport.Done";
-    public const string Dir = "Temp/HandPose";
+    public const string Dir = "TestReports/HandPose";   // NOT Temp/ — Unity wipes Temp when it quits
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoStart()

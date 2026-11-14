@@ -42,7 +42,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 - HUWAG gamitin ang `yandere_simulator_cooking_club_props.glb` (asset ng ibang laro).
 
 ## Milestones — SINIGANG (isa o higit bawat gabi, sa pagkakasunod)
-- [ ] S0. Ihanda ang tools: ilipat ang Hand Pose Report output mula `Temp/HandPose` → `TestReports/HandPose`
+- [x] S0. Ihanda ang tools: ilipat ang Hand Pose Report output mula `Temp/HandPose` → `TestReports/HandPose`
       (binubura ng Unity ang Temp pag-quit) + command-line entry na may exit code (gaya ng PlaythroughTest);
       ayusin ang screenshot framing ng PlaythroughTest (hindi tumatapat ang screenshot sa camera na ina-aim).
       DONE kapag: tumatakbo ang Hand Pose Report sa CLI at may screenshots sa TestReports/HandPose; Adobo PlaythroughTest PASS.
@@ -66,4 +66,5 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
 
 ## Log (pinakabago sa itaas)
+- 2026-11-15 gabi — S0 tapos (DONE check): Hand Pose Report CLI (`HandPoseReport.RunFromCommandLine`, exit 0, 17 screenshots sa TestReports/HandPose) + Adobo PlaythroughTest PASS (exit 0). HINDI pa nagagawa: ayusin ang screenshot framing ng PlaythroughTest (hindi pa na-diagnose). Usage sa simula: weekly 11%, 5-hour 35%.
 - 2026-11-15 — Na-set up ang loop. Baseline: Adobo PlaythroughTest PASS (commit b8d7f61).

@@ -22,11 +22,69 @@ public static class HandPoseReport
     {
         EditorApplication.playModeStateChanged += OnPlayMode;
         EditorApplication.update += PollDone;   // fallback: the play-mode event can be missed across reloads
+        EditorApplication.update += CliTick;
+    }
+
+    // ── command line (nightly loop) ──
+    const string CliPendingKey = "HandPoseReport.CliScene", CliDeadlineKey = "HandPoseReport.CliDeadline", CliExitKey = "HandPoseReport.CliExit";
+
+    /// Unity.exe -projectPath X -executeMethod HandPoseReport.RunFromCommandLine [-testScene Assets/Scenes/X.unity]
+    /// Exit codes: 0 = report made (>=1 screenshots), 2 = no screenshots, 3 = could not start, 4 = watchdog.
+    public static void RunFromCommandLine()
+    {
+        string scene = Scene;
+        var args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-testScene") scene = args[i + 1];
+        SessionState.SetString(CliDeadlineKey, System.DateTime.UtcNow.AddSeconds(480).Ticks.ToString());
+        SessionState.SetString(CliPendingKey, scene);
+        SessionState.SetInt(CliExitKey, 1);
+    }
+
+    static void CliQuit(int code, string why)
+    {
+        if (!string.IsNullOrEmpty(why)) Debug.LogError("[HandPoseReport] " + why);
+        SessionState.EraseString(CliDeadlineKey); SessionState.EraseString(CliPendingKey); SessionState.SetInt(CliExitKey, 0);
+        EditorApplication.Exit(code);
+    }
+
+    static void CliTick()
+    {
+        if (SessionState.GetInt(CliExitKey, 0) != 1) return;
+        if (long.TryParse(SessionState.GetString(CliDeadlineKey, ""), out long dl) && dl > 0 && System.DateTime.UtcNow.Ticks > dl)
+        { CliQuit(4, "Watchdog: hindi natapos ang Hand Pose Report"); return; }
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        string scene = SessionState.GetString(CliPendingKey, "");
+        if (scene.Length > 0)
+        {
+            SessionState.EraseString(CliPendingKey);
+            try { StartRun(scene); } catch (System.Exception e) { CliQuit(3, "Hindi nakapagsimula: " + e.Message); }
+            return;
+        }
+        if (PlayerPrefs.GetInt(HandPoseReportRunner.DoneKey, 0) == 1)
+        {
+            PlayerPrefs.SetInt(HandPoseReportRunner.DoneKey, 0); PlayerPrefs.Save();
+            BuildSheet(false);
+            int n = Directory.GetFiles(HandPoseReportRunner.Dir, "*.png").Length;
+            CliQuit(n > 1 ? 0 : 2, n > 1 ? null : "Walang screenshots");
+        }
+    }
+
+    static void StartRun(string scene)
+    {
+        Directory.CreateDirectory(HandPoseReportRunner.Dir);
+        foreach (var f in Directory.GetFiles(HandPoseReportRunner.Dir))
+            try { File.Delete(f); } catch { }
+        EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+        PlayerPrefs.SetInt(HandPoseReportRunner.RunKey, 1);
+        PlayerPrefs.SetInt(HandPoseReportRunner.DoneKey, 0);
+        PlayerPrefs.Save();
+        EditorApplication.isPlaying = true;
     }
 
     static void PollDone()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
+        if (SessionState.GetInt(CliExitKey, 0) == 1) return;   // CliTick owns the result in command-line mode
         if (PlayerPrefs.GetInt(HandPoseReportRunner.DoneKey, 0) != 1) return;
         PlayerPrefs.SetInt(HandPoseReportRunner.DoneKey, 0); PlayerPrefs.Save();
         BuildSheet(true);
@@ -37,18 +95,13 @@ public static class HandPoseReport
     {
         if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; Debug.Log("[HandPoseReport] Stopped Play — run the menu again."); return; }
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (Directory.Exists(HandPoseReportRunner.Dir)) Directory.Delete(HandPoseReportRunner.Dir, true);
-        Directory.CreateDirectory(HandPoseReportRunner.Dir);
-        EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
-        PlayerPrefs.SetInt(HandPoseReportRunner.RunKey, 1);
-        PlayerPrefs.SetInt(HandPoseReportRunner.DoneKey, 0);
-        PlayerPrefs.Save();
-        EditorApplication.isPlaying = true;
+        StartRun(Scene);
     }
 
     static void OnPlayMode(PlayModeStateChange s)
     {
         if (s != PlayModeStateChange.EnteredEditMode) return;
+        if (SessionState.GetInt(CliExitKey, 0) == 1) return;
         if (PlayerPrefs.GetInt(HandPoseReportRunner.DoneKey, 0) != 1) return;
         PlayerPrefs.SetInt(HandPoseReportRunner.DoneKey, 0); PlayerPrefs.Save();
         EditorApplication.delayCall += () => BuildSheet(true);
