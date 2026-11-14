@@ -1,0 +1,69 @@
+# Nightly Dev Loop — Progress (state file)
+
+> Binabasa ito ng 8 PM loop sa SIMULA ng bawat takbo, at ina-update sa DULO. Ito ang "memory" ng loop
+> (hindi ang chat history). Patakaran: tingnan ang `NIGHTLY_LOOP.md`.
+> Branch ng trabaho: `nightly/sinigang` (si Niel ang magme-merge sa `main`).
+
+## Kasalukuyang dish: SINIGANG (sunod: Curry → Kaldereta)
+
+### Aprubadong recipe — Sinigang na Baboy (Niel, 2026-11-15)
+| # | Type | Ingredient | Dami/Oras |
+|---|------|-----------|-----------|
+| 1 | Cut | Onion (sibuyas) | x4 |
+| 2 | Cut | Tomato (kamatis) | x4 |
+| 3 | Cut | Radish (labanos) | x6 |
+| 4 | Add | Water (tubig) | |
+| 5 | Add | Pork (baboy) | |
+| 6 | Add | Onion | (diced) |
+| 7 | Add | Tomato | (diced) |
+| 8 | Cook | — pakulo | 12 s (bantay sa kalan) |
+| 9 | Add | SinigangMix | |
+| 10 | Add | Radish | (diced) |
+| 11 | Add | Kangkong | |
+| 12 | Measure | Patis | 1 tbsp |
+| 13 | Stir | — | 3 s |
+| 14 | Serve | sinigang sa mangkok (serve-to-hand → ilapag) | |
+
+Safety (pareho sa Adobo): hugas-kamay bago humiwa (−10), huwag iwan ang kalan habang nagluluto (−5),
+patayin ang gas bago mag-serve (−10). Inaasahang test: tamang laro 100/3★/0, nakalimutan lahat 75/1★/3.
+NOTE: may Cook sa gitna (step 8) — siguraduhing ang gas knob ay papayagan lang patayin pagkatapos ng HULING luto.
+
+### Prep level (Level 1) — kailangang item sa mesa (12)
+Pork, Onion, Tomato, Radish, Kangkong, SinigangMix, Patis, Water, Pot (kaldero), Sandok, Bowl (mangkok), Knife.
+Distractors: mga sangkap ng Adobo/Curry/Kaldereta (Chicken, SoySauce, Vinegar, BayLeaves, Potato, Carrot,
+CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
+
+### Models
+- Meron na: baboy (`Models/pork_chop.glb`, `Models/Meat Raw.glb`), labanos (`Models/Daikonleavs.fbx`), kaldero
+  (`Models/CookingPot.fbx`), sandok (`wooden_spoon.fbx`, `ladle.fbx`), mangkok/plato (`deep_porcelain_plate.glb`),
+  sili (Vegetable Pack: Red_Pepper), bawang, kutsilyo, cutting board.
+- KULANG → PLACEHOLDER muna (papalitan kapag nag-import si Niel): Tomato, Onion, Kangkong, Patis bottle,
+  Water pitcher, lutong sinigang sa mangkok. Ilista dito ang bawat placeholder na nagawa + path.
+- HUWAG gamitin ang `yandere_simulator_cooking_club_props.glb` (asset ng ibang laro).
+
+## Milestones — SINIGANG (isa o higit bawat gabi, sa pagkakasunod)
+- [ ] S0. Ihanda ang tools: ilipat ang Hand Pose Report output mula `Temp/HandPose` → `TestReports/HandPose`
+      (binubura ng Unity ang Temp pag-quit) + command-line entry na may exit code (gaya ng PlaythroughTest);
+      ayusin ang screenshot framing ng PlaythroughTest (hindi tumatapat ang screenshot sa camera na ina-aim).
+      DONE kapag: tumatakbo ang Hand Pose Report sa CLI at may screenshots sa TestReports/HandPose; Adobo PlaythroughTest PASS.
+- [ ] S1. Sinigang recipe (table sa itaas) sa `RecipeManager.SinigangSteps`. DONE: compile OK + Adobo test PASS.
+- [ ] S2. Placeholder models (6) sa `Assets/Models/Placeholders/` (procedural, may tamang kulay/laki, CPU-readable kung hihiwain).
+      DONE: nakalista sa "Models" sa itaas.
+- [ ] S3. `Assets/Editor/BuildSinigangScene.cs` (idempotent, confirm dialog): kopya ng Adobo kitchen
+      (compact layout, arms, lens, WebRTC, safety, kitchen theme, score HUD, stations) → SinigangScene, kaldero sa kalan
+      (hindi kawali), lahat ng ingredient nakaayos tulad ng Adobo. DONE: bukas ang scene na walang console error.
+- [ ] S4. Serve-to-hand para sa kahit anong dish (sinigang sa mangkok) + gas-knob rule para sa recipe na may Cook sa gitna.
+      DONE: `PlaythroughTest` sa SinigangScene — parehong scenario PASS — at Adobo PASS pa rin.
+- [ ] S5. Kamay: held poses / grips ng mga bagong item, walang kakaibang galaw (pag-ikot, pagtagos, paglutang, crossed arms).
+      DONE: Hand Pose Report sa SinigangScene, bawat isyu may screenshot link at naayos o nakalista.
+- [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
+      HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
+- [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
+      DONE: prep test (lahat ng 12 item sa mesa → GOOD JOB; distractor → MALI) PASS.
+- [ ] S8. Final: Adobo + Sinigang tests PASS, CLAUDE.md na-update, buod para kay Niel.
+
+## Mga tanong para kay Niel
+(Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
+
+## Log (pinakabago sa itaas)
+- 2026-11-15 — Na-set up ang loop. Baseline: Adobo PlaythroughTest PASS (commit b8d7f61).
