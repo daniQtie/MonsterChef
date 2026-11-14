@@ -77,6 +77,11 @@ public class ScoreHUD : MonoBehaviour
     {
         resultShown = true;
         if (resultCard == null) return;
+
+        // The card already shows the score — hide the head-locked SCORE pill so it can't sit on
+        // top of the card (it renders over everything, and after placing the dish the player is
+        // looking down, which puts the eye-level card exactly where the pill is).
+        foreach (Transform ch in transform) ch.gameObject.SetActive(false);
         if (resultTitle) resultTitle.text = $"{rm.RecipeName.ToUpper()} COMPLETE!";
         if (resultBody)
             resultBody.text = $"Score: <color=#FFD45A>{rm.Score}</color>     Rating: <color=#FFD45A>{new string('*', Mathf.Max(1, rm.Stars))}</color>\n" +

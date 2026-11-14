@@ -356,6 +356,8 @@ public class PlaythroughTestRunner : MonoBehaviour
         }
         if (!hud.ResultShown) { fail = "Hindi lumabas ang result card"; yield break; }
         if (overlapped) fail = "Nagpapatong ang result card at ang safety pop-up";
+        foreach (Transform ch in hud.transform)
+            if (ch.gameObject.activeInHierarchy) { fail = $"Nakikita pa ang SCORE pill ({ch.name}) habang nakalabas ang result card"; break; }
         // Aim at the card's visual centre (its pivot is not centred).
         Vector3 centre = hud.resultCard.transform.position;
         if (hud.resultCard.transform is RectTransform rt)
@@ -364,6 +366,8 @@ public class PlaythroughTestRunner : MonoBehaviour
             centre = (corners[0] + corners[2]) * 0.5f;
         }
         for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Aim(centre); yield return null; }
+        Aim(centre);
+        Log($"Result card: anggulo mula sa gitna ng view {Vector3.Angle(cam.transform.forward, centre - cam.transform.position):F1}°");
         yield return Shot(null, "Result card");
     }
 

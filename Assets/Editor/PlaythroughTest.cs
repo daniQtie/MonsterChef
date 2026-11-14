@@ -23,6 +23,7 @@ public static class PlaythroughTest
         EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredEditMode) EditorApplication.delayCall += PollDone; };
         EditorApplication.update += PollDone;   // fallback across domain reloads
         EditorApplication.update += Watchdog;
+        EditorApplication.update += StartPending;
     }
 
     [MenuItem("Tools/Monster Chef/Playthrough Test (Adobo)")]
@@ -47,11 +48,23 @@ public static class PlaythroughTest
         // Watchdog: an unattended run must NEVER hang (nobody is there to close Unity).
         // Wall-clock deadline (UTC ticks) in SessionState: survives the Play-mode domain reload.
         SessionState.SetString(DeadlineKey, System.DateTime.UtcNow.AddSeconds(WatchdogSeconds).Ticks.ToString());
-        EditorApplication.delayCall += () =>
-        {
-            try { Run(scene, true); }
-            catch (System.Exception e) { Quit(3, "Hindi nakapagsimula ang test: " + e.Message); }
-        };
+        // The start request lives in SessionState, NOT in a delayCall: when scripts changed since the
+        // last launch, Unity recompiles right after -executeMethod and the domain reload wipes any
+        // delayCall → the test never started and Unity sat idle until the watchdog.
+        SessionState.SetString(PendingKey, scene);
+    }
+
+    const string PendingKey = "PlaythroughTest.PendingScene";
+
+    /// Starts a pending command-line run once the editor is idle (no compile / import / play).
+    static void StartPending()
+    {
+        string scene = SessionState.GetString(PendingKey, "");
+        if (scene.Length == 0) return;
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        SessionState.EraseString(PendingKey);
+        try { Run(scene, true); }
+        catch (System.Exception e) { Quit(3, "Hindi nakapagsimula ang test: " + e.Message); }
     }
 
     const string DeadlineKey = "PlaythroughTest.Deadline";
@@ -62,6 +75,7 @@ public static class PlaythroughTest
     {
         if (!string.IsNullOrEmpty(why)) Debug.LogError("[PlaythroughTest] " + why);
         SessionState.EraseString(DeadlineKey);
+        SessionState.EraseString(PendingKey);
         PlayerPrefs.SetInt(ExitKey, 0); PlayerPrefs.Save();
         EditorApplication.Exit(code);
     }
