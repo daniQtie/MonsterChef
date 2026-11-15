@@ -16,3 +16,9 @@
 *.shader   text eol=lf
 *.json     text eol=lf
 *.md       text eol=lf
+
+# NIGHTLY_PROGRESS.md's Log section is appended to independently on main (Niel) and nightly/* (the loop)
+# every run — same insertion point every time → guaranteed conflict. Union-merge it: both sides' new
+# lines are kept, no manual resolution needed. (Checkboxes/tables are edited less often; if a REAL
+# conflict ever happens there, union merge just keeps both versions concatenated — still safe, just ugly.)
+NIGHTLY_PROGRESS.md merge=union
