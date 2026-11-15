@@ -11,7 +11,14 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
    tumutugon ang MCP (hal. simpleng `Unity_GetConsoleLogs` o query ng `EditorApplication.isPlaying`):
    - Tumutugon AT `isPlaying == false` → ituloy, gamitin ang editor via MCP.
    - `isPlaying == true` (posibleng aktibong Play session ni Niel) → huwag galawin, huwag magsimula.
-   - Hindi tumutugon ang MCP (naka-lock/hang) → huwag i-kill, huwag magsimula; isulat sa Log, subukan sa susunod na takbo.
+   - "Connection revoked" ang sagot → ROOT CAUSE (kumpirmado sa console): pagkatapos ng recompile/domain-reload,
+     30 segundo ang itinatakdang Unity sa pag-verify ng cloud account bago tumanggap ng bagong MCP client; kapag
+     naunahan ng tawag ang 30s na window, revoked. HINDI ito permanenteng hang — SUBUKAN ULIT: hintayin ~45s
+     (`sleep 45` sa shell, HINDI dapat i-poll nang mabilis-bilis), tapos tawagan ulit ang MCP (1 beses pang retry
+     kung kinakailangan, max 2 retry). Kapag pumasa sa retry → ituloy normal. Kapag revoked pa rin pagkatapos ng
+     2 retry → isulat sa Log, huwag galawin si Unity, huminto.
+   - Hindi tumutugon ang MCP sa ibang paraan (naka-lock/hang, walang error, walang response) → huwag i-kill,
+     huwag magsimula; isulat sa Log, subukan sa susunod na takbo.
 3. `git status` sa `main`: kapag may hindi naka-commit na pagbabago → kay Niel iyon → huwag galawin, huwag magsimula.
 4. Branch: kung wala pa ang `nightly/sinigang`, gawin mula sa `main`. Kung meron, `git checkout nightly/sinigang`
    at `git merge main` (para makuha ang bagong gawa ni Niel). May conflict → `git merge --abort`, bumalik sa main, huminto.
