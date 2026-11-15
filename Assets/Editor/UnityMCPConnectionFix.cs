@@ -16,6 +16,10 @@ public static class UnityMCPConnectionFix
 
     static UnityMCPConnectionFix()
     {
+        // Apply right away too: delayCall only fires on the next editor tick, and an UNFOCUSED editor
+        // (e.g. the 8 PM loop, or Unity left open in the background) may not tick for a long time after
+        // a recompile — MCP then stays "Connection revoked" until someone clicks the Unity window.
+        Apply();
         EditorApplication.delayCall += Apply;
     }
 

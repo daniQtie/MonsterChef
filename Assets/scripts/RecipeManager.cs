@@ -47,14 +47,22 @@ public class RecipeManager : MonoBehaviour
         new() { instruction = "Adobo is done. Serve hot!",                requiredIngredient = "" }
     };
 
+    // Sinigang na Baboy — approved by Niel 2026-11-15 (see NIGHTLY_PROGRESS.md).
     static readonly RecipeStep[] SinigangSteps = {
-        new() { instruction = "Add Pork to the boiling pot.",             requiredIngredient = "Pork" },
-        new() { instruction = "Drop in the Tomato.",                      requiredIngredient = "Tomato" },
-        new() { instruction = "Add the Onion.",                           requiredIngredient = "Onion" },
-        new() { instruction = "Add Sinigang Mix for the sour broth.",     requiredIngredient = "SinigangMix" },
-        new() { instruction = "Add sliced Radish.",                       requiredIngredient = "Radish" },
-        new() { instruction = "Add the Kangkong (water spinach).",        requiredIngredient = "Kangkong" },
-        new() { instruction = "Simmer 2 minutes. Serve hot!",             requiredIngredient = "" }
+        new() { instruction = "Cut the Onion: carry it to the board, hold the knife, press CHOP x4.",  type = StepType.Cut, requiredIngredient = "Onion",  requiredQuantity = 4 },
+        new() { instruction = "Cut the Tomato: carry it to the board, hold the knife, press CHOP x4.", type = StepType.Cut, requiredIngredient = "Tomato", requiredQuantity = 4 },
+        new() { instruction = "Cut the Radish (labanos): press CHOP x6.",                              type = StepType.Cut, requiredIngredient = "Radish", requiredQuantity = 6 },
+        new() { instruction = "Pour the Water into the pot.",             requiredIngredient = "Water" },
+        new() { instruction = "Add the Pork to the pot.",                 requiredIngredient = "Pork" },
+        new() { instruction = "Add the sliced Onion.",                    requiredIngredient = "Onion" },
+        new() { instruction = "Add the sliced Tomato.",                   requiredIngredient = "Tomato" },
+        new() { instruction = "Boil until the pork is tender (compressed). Wait...", type = StepType.Cook, duration = 12f },
+        new() { instruction = "Add the Sinigang Mix for the sour broth.", requiredIngredient = "SinigangMix" },
+        new() { instruction = "Add the sliced Radish.",                   requiredIngredient = "Radish" },
+        new() { instruction = "Add the Kangkong.",                        requiredIngredient = "Kangkong" },
+        new() { instruction = "Hold the Patis over the pot. Pour 1 tbsp.", type = StepType.Measure, requiredIngredient = "Patis", requiredQuantity = 1 },
+        new() { instruction = "Stir the pot — CLICK to start, CLICK again to stop.", type = StepType.Stir, duration = 3f },
+        new() { instruction = "Sinigang is done. Serve hot!",             requiredIngredient = "" }
     };
 
     static readonly RecipeStep[] KalderetaSteps = {

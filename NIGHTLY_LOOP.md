@@ -6,7 +6,12 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 ## 1. Bago magsimula (kapag may pumalya → huminto, isulat sa Log ng NIGHTLY_PROGRESS.md kung bakit)
 1. Tandaan ang oras ng simula. Kunin ang usage (`get_usage`): itala ang weekly % at 5-hour %.
    - Kapag weekly ≥ 85% o 5-hour ≥ 80% → huwag magsimula.
-2. Kapag bukas ang Unity (`tasklist` may `Unity.exe`) → ginagamit ni Niel → huwag magsimula.
+2. Kapag bukas ang Unity (`tasklist` may `Unity.exe`): iwanan nakabukas, GAMITIN ito via Unity MCP
+   (`Unity_RunCommand`) sa trabaho ng section 2 — HUWAG ulit buksan/i-relaunch ng CLI. Tingnan muna kung
+   tumutugon ang MCP (hal. simpleng `Unity_GetConsoleLogs` o query ng `EditorApplication.isPlaying`):
+   - Tumutugon AT `isPlaying == false` → ituloy, gamitin ang editor via MCP.
+   - `isPlaying == true` (posibleng aktibong Play session ni Niel) → huwag galawin, huwag magsimula.
+   - Hindi tumutugon ang MCP (naka-lock/hang) → huwag i-kill, huwag magsimula; isulat sa Log, subukan sa susunod na takbo.
 3. `git status` sa `main`: kapag may hindi naka-commit na pagbabago → kay Niel iyon → huwag galawin, huwag magsimula.
 4. Branch: kung wala pa ang `nightly/sinigang`, gawin mula sa `main`. Kung meron, `git checkout nightly/sinigang`
    at `git merge main` (para makuha ang bagong gawa ni Niel). May conflict → `git merge --abort`, bumalik sa main, huminto.
@@ -23,13 +28,36 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
   - Huwag `cd` sa loob ng `TestReports/` (nila-lock ng Windows ang folder).
 - Pagkatapos ng bawat milestone: commit sa `nightly/sinigang` (malinaw na message + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`),
   lagyan ng [x] ang milestone, isulat sa Log.
+- **HUWAG TUMIGIL NANG MAAGA.** Pagkatapos ng isang milestone, tumuloy AGAD sa susunod. Bawal tapusin ang session
+  (bawal ang huling mensahe/buod) hangga't walang tumatamang stop condition sa section 4. "Tapos na ang isang milestone"
+  ay HINDI stop condition.
 
 ## 3. Ang HUKOM ay ang test, hindi ang sarili mong sabi
 - Tapos lang ang milestone kapag pumasa ang "DONE" check nito (exit code / report), hindi dahil "mukhang ok".
 - Gabi-gabi: **Adobo PlaythroughTest dapat PASS pa rin** (regression). Kapag nasira mo ito → ayusin bago tumuloy.
 - BAWAL bawasan o luwagan ang mga check: huwag tanggalin/i-skip ang check, huwag baguhin ang expected na score/stars/errors,
   huwag i-catch ang failure para pumasa. Puwede lang MAGDAGDAG ng check.
-- Visual: tingnan ang screenshots (Read ang .png). Bawat bug na makita → screenshot link + kung saan titingin.
+- **[x] lang kapag LAHAT ng bahagi ng DONE check ay pumasa, KASAMA ang QA review sa ibaba.** May kulang kahit isa →
+  iwang `[ ]`, at isulat sa ilalim ng milestone kung ano pa ang kulang (`KULANG: ...`).
+
+### 3b. Independent QA review (bagong hakbang — hindi ikaw mismo ang humuhusga sa itsura)
+Pumasa man ang test (score/stars/exit code), hindi pa rin dapat ikaw (yung sumulat ng code) ang magsabing "maganda
+na ang itsura" — baka bias ka sa sarili mong ginawa. Kaya PAGKATAPOS pumasa ang automated test ng isang milestone,
+bago lagyan ng `[x]`:
+1. Gamitin ang **Agent tool, subagent_type "general-purpose", model "sonnet"**, bagong context (walang alam sa code
+   o disenyo na ginawa mo).
+2. Prompt ng subagent: **ibigay LANG** (a) ang listahan ng bagong screenshot (`TestReports/PlaythroughTest/*.png`
+   + labels.txt), (b) isang pangungusap kung ano ang dapat nangyayari sa milestone na ito (hal. "dapat makita at
+   readable ang resulta card, maayos ang galaw ng kamay, walang nakikitang glitch"). HUWAG ibigay ang code o kung
+   paano ito ginawa — titingnan lang niya ang resulta, parang bagong estudyanteng naglalaro.
+3. Sabihin sa subagent: maghanap ng kahit anong hindi maganda — hindi readable na text, kakaibang galaw ng kamay,
+   bagay na lumulutang/tumatagos/nawawala, mali ang kulay/laki, putol na UI, atbp. Isulat lahat, kahit maliit.
+4. Kung may nahanap ang QA subagent na HINDI covered ng automated test: ituring itong bug — ayusin, patakbuhin ulit
+   ang test, patakbuhin ulit ang QA review, bago lagyan ng `[x]`.
+5. Isulat sa ulat: "QA review: [ok / X issue(s) found + paano inayos]".
+- Visual (regular, hindi lang QA subagent): TINGNAN ang screenshots bawat takbo (Read ang .png) — lahat ng bagong
+  shots ng binagong scene + ang Result/Inilapag/Naghahalo shots ng regression. Isulat sa ulat kung ILAN ang tiningnan.
+  BAWAL isulat na "walang bug" kung hindi tiningnan. Bawat bug na makita → screenshot link + kung saan titingin.
 
 ## 4. Kailan titigil (alinman ang mauna)
 - 90 minuto mula simula; o weekly usage +12 points mula simula; o 5-hour ≥ 80% (i-check ang usage pagkatapos ng bawat milestone).
@@ -46,7 +74,18 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 ## 6. Pagtatapos (LAGI, kahit huminto nang maaga)
 1. Commit ang natapos; `git checkout main` para bumalik si Niel sa main.
 2. Isulat ang ulat sa `TestReports/Nightly/<YYYY-MM-DD>.md` (Taglish, tawagin si Niel sa pangalan):
-   ano ang natapos (commit hashes), test results, bawat bug na may screenshot link (relative path) + kung saan titingin,
-   mga tanong, gaano karaming usage ang nagamit, ano ang susunod bukas.
+   - **Bakit huminto:** aling stop condition sa section 4 ang tumama (o aling "Bago magsimula" check ang pumalya).
+   - Ano ang natapos (commit hashes) at ano ang `KULANG` pa; test results (exit codes).
+   - Bawat bug na may screenshot link + kung saan titingin. Ang link ay RELATIVE SA ULAT: mula `TestReports/Nightly/`
+     → `../PlaythroughTest/10.png`, `../HandPose/HandPoseReport.png` (HINDI `HandPose/...`).
+   - Ilang screenshot ang tiningnan.
+   - Usage: weekly % at 5-hour % sa SIMULA at sa DULO, at oras ng simula/dulo.
+   - Mga tanong, at ano ang susunod bukas.
 3. Idagdag sa Log ng `NIGHTLY_PROGRESS.md` (sa `nightly/sinigang` branch, i-commit bago mag-checkout main).
 4. Huling mensahe ng session: maikling buod + link sa ulat.
+
+## 7. Mga paalala mula kay Niel (basahin bawat takbo; mas mataas kaysa NIGHTLY_PROGRESS.md)
+- 2026-11-15: S0 (screenshot framing) + S1–S4 (Sinigang recipe/props/scene) tapos na, commit `8b3dbf3` sa `main`.
+  Naayos din: ilang .fbx may baked Blender camera/light (`FixModelImportCameras.cs`) — patakbuhin ito bawat
+  bagong model. Susunod: S5 (hand poses) → S6 (readability) → S7 (prep scene) → S8 (final).
+- 2026-11-15: Idinagdag ang QA subagent review (section 3b) — gamitin ito bawat milestone bago lagyan ng `[x]`.
