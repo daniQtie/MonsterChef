@@ -386,7 +386,7 @@ public static class BuildAdoboPrepScene
     static PrepLevelManager.PrepItem Item(string n, string label, bool req = true) =>
         new PrepLevelManager.PrepItem { ingredientName = n, label = label, required = req };
 
-    static GameObject Root(string name)
+    internal static GameObject Root(string name)
     {
         foreach (var r in EditorSceneManager.GetActiveScene().GetRootGameObjects())
             if (r.name == name) return r;
@@ -395,7 +395,7 @@ public static class BuildAdoboPrepScene
 
     /// Strip gameplay components, optionally re-pivot at the bounds centre, add a fitted
     /// BoxCollider + a fresh IngredientInteractable.
-    static GameObject MakeItem(GameObject visual, string ingName, bool repivot)
+    internal static GameObject MakeItem(GameObject visual, string ingName, bool repivot)
     {
         if (visual == null) { Debug.LogWarning("[Prep] missing source for " + ingName); return null; }
         var chunks = visual.transform.Find("_SlicedChunks");
@@ -462,7 +462,7 @@ public static class BuildAdoboPrepScene
     }
 
     /// Seat the item's bounds-bottom-centre at a point given in `frame` local space.
-    static void Place(GameObject item, Transform frame, Vector3 localBottomCentre, Transform parent)
+    internal static void Place(GameObject item, Transform frame, Vector3 localBottomCentre, Transform parent)
     {
         if (!item) return;
         Vector3 target = frame.TransformPoint(localBottomCentre);
@@ -491,13 +491,13 @@ public static class BuildAdoboPrepScene
         return b;
     }
 
-    static void FitHeight(GameObject go, float h)
+    internal static void FitHeight(GameObject go, float h)
     {
         var b = WorldBounds(go);
         if (b.size.y > 1e-5f) go.transform.localScale *= h / b.size.y;
     }
 
-    static GameObject Part(PrimitiveType t, string name, Transform parent, Vector3 lp, Vector3 ls, Vector3 le, Material m)
+    internal static GameObject Part(PrimitiveType t, string name, Transform parent, Vector3 lp, Vector3 ls, Vector3 le, Material m)
     {
         var g = GameObject.CreatePrimitive(t);
         g.name = name;
@@ -508,7 +508,7 @@ public static class BuildAdoboPrepScene
         return g;
     }
 
-    static GameObject Onion(Material body, Material tip)
+    internal static GameObject Onion(Material body, Material tip)
     {
         var g = new GameObject("OnionVis");
         Part(PrimitiveType.Sphere, "Bulb", g.transform, Vector3.zero, new Vector3(0.085f, 0.075f, 0.085f), Vector3.zero, body);
@@ -554,7 +554,7 @@ public static class BuildAdoboPrepScene
     }
 
     /// Instantiate a model file (fbx/glb) and scale it so its largest side = maxSize (m).
-    static GameObject Model(string path, float maxSize)
+    internal static GameObject Model(string path, float maxSize)
     {
         var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (!src) { Debug.LogWarning("[Prep] model not found: " + path); return null; }
@@ -566,7 +566,7 @@ public static class BuildAdoboPrepScene
     }
 
     /// One item out of "Vegetable Pack.fbx" (Carrot, Potato, Red Bell Pepper, Red Pepper, Cabbage, Pumpkin…).
-    static GameObject VegPack(string child, float maxSize)
+    internal static GameObject VegPack(string child, float maxSize)
     {
         var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Vegetable Pack.fbx");
         if (!src) return null;
@@ -607,7 +607,7 @@ public static class BuildAdoboPrepScene
         return m;
     }
 
-    static void FitMax(GameObject go, float size)
+    internal static void FitMax(GameObject go, float size)
     {
         var b = WorldBounds(go);
         float m = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
@@ -635,7 +635,7 @@ public static class BuildAdoboPrepScene
         return g;
     }
 
-    static GameObject Sachet()
+    internal static GameObject Sachet()
     {
         var g = new GameObject("SinigangMixVis");
         var pack = Mat("SinigangMixPack", new Color(0.95f, 0.78f, 0.15f), 0.2f, 0.6f);

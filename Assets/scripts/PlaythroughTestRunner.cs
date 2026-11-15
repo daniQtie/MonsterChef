@@ -19,6 +19,7 @@ using UnityEngine.SceneManagement;
 /// the editor side (PlaythroughTest.cs) turns them into report.html. Test runs never log scores
 /// (RecipeManager.SuppressResultLogging). Started via PlayerPrefs "PlaythroughTest.Run".
 /// </summary>
+[DefaultExecutionOrder(32000)]   // LateUpdate aim runs after every gameplay script
 public class PlaythroughTestRunner : MonoBehaviour
 {
 #if UNITY_EDITOR
@@ -104,7 +105,7 @@ public class PlaythroughTestRunner : MonoBehaviour
     IEnumerator RunScenario(Scenario sc)
     {
         cur = new ScenarioResult { name = sc.name, expectedScore = sc.score, expectedStars = sc.stars, expectedErrors = sc.errors };
-        fail = null;
+        fail = null; aiming = false;
         yield return new WaitForSeconds(1.5f);   // let the scene initialise
         t0 = Time.time;
 
@@ -358,17 +359,34 @@ public class PlaythroughTestRunner : MonoBehaviour
         if (overlapped) fail = "Nagpapatong ang result card at ang safety pop-up";
         foreach (Transform ch in hud.transform)
             if (ch.gameObject.activeInHierarchy) { fail = $"Nakikita pa ang SCORE pill ({ch.name}) habang nakalabas ang result card"; break; }
-        // Aim at the card's visual centre (its pivot is not centred).
+        // Aim at the centre of what is actually DRAWN (the card panel), not the canvas rect —
+        // the canvas is bigger than the visible card, so its centre framed the card off-screen.
         Vector3 centre = hud.resultCard.transform.position;
-        if (hud.resultCard.transform is RectTransform rt)
         {
-            var corners = new Vector3[4]; rt.GetWorldCorners(corners);
-            centre = (corners[0] + corners[2]) * 0.5f;
+            bool has = false; var bb = new Bounds();
+            var corners = new Vector3[4];
+            foreach (var gr in hud.resultCard.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+            {
+                if (!gr.isActiveAndEnabled || gr.color.a < 0.05f) continue;
+                gr.rectTransform.GetWorldCorners(corners);
+                foreach (var c in corners) { if (!has) { bb = new Bounds(c, Vector3.zero); has = true; } else bb.Encapsulate(c); }
+            }
+            if (has) centre = bb.center;
         }
         for (float t = 0f; t < 0.4f; t += Time.deltaTime) { Aim(centre); yield return null; }
         Aim(centre);
-        Log($"Result card: anggulo mula sa gitna ng view {Vector3.Angle(cam.transform.forward, centre - cam.transform.position):F1}°");
+        // DEBUG (framing): who holds the camera after completion?
+        {
+            var chain = new System.Text.StringBuilder();
+            for (var t = cam.transform; t != null; t = t.parent) chain.Append(t.name).Append(t == rig ? "[rig]" : "").Append(" < ");
+            var brain = cam.transform.parent;
+            Log($"DEBUG aim: chain {chain} · rig.local {rig.localEulerAngles} · player {player.eulerAngles} · cam.local {cam.transform.localEulerAngles} · " +
+                $"cam.enabled {cam.enabled} · camW? · Camera.main {(Camera.main ? Camera.main.name : "null")} · err {Vector3.Angle(cam.transform.forward, centre - cam.transform.position):F1}°");
+            foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if (c.enabled && c.gameObject.activeInHierarchy) Log($"DEBUG camera {c.name} depth {c.depth} rect {c.rect} target {(c.targetTexture ? c.targetTexture.name : "screen")} fwdErr {Vector3.Angle(c.transform.forward, centre - c.transform.position):F1}°");
+        }
         yield return Shot(null, "Result card");
+        Log($"Result card: anggulo mula sa gitna ng view {Vector3.Angle(cam.transform.forward, centre - cam.transform.position):F1}° (sinukat pagkatapos ng render)");
     }
 
     // Pop-ups that mean a button press reached the wrong station.
@@ -414,7 +432,29 @@ public class PlaythroughTestRunner : MonoBehaviour
         Aim(target);
     }
 
-    void Aim(Vector3 target)
+    // The aim is re-applied in LateUpdate with a very late execution order: something in the scene
+    // re-wrote the rig/camera after the coroutine's Aim (the test logged 0° but the screenshot looked
+    // elsewhere). Applying it last every frame makes the screenshot match what the test aims at.
+    bool aiming; Vector3 aimTarget; string lastOverrideNote;
+
+    void LateUpdate()
+    {
+        if (!aiming || cam == null || player == null || rig == null) return;
+        // Tool POV locks / hand-washing own the camera — don't fight them.
+        if (grab != null && (grab.HoldingKnife || grab.HoldingSpoon)) return;
+        if (safety != null && safety.IsWashing) return;
+        float err = Vector3.Angle(cam.transform.forward, aimTarget - cam.transform.position);
+        if (err > 2f)
+        {
+            string note = $"Na-override ang aim ng {err:F0}° bago mag-render (inayos ng test)";
+            if (note != lastOverrideNote) { lastOverrideNote = note; Debug.Log("[PlaythroughTest] " + note); }
+        }
+        ApplyAim(aimTarget);
+    }
+
+    void Aim(Vector3 target) { aimTarget = target; aiming = true; ApplyAim(target); }
+
+    void ApplyAim(Vector3 target)
     {
         Vector3 to = target - cam.transform.position;
         float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
