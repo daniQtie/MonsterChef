@@ -88,4 +88,10 @@ bago lagyan ng `[x]`:
 - 2026-11-15: S0 (screenshot framing) + S1–S4 (Sinigang recipe/props/scene) tapos na, commit `8b3dbf3` sa `main`.
   Naayos din: ilang .fbx may baked Blender camera/light (`FixModelImportCameras.cs`) — patakbuhin ito bawat
   bagong model. Susunod: S5 (hand poses) → S6 (readability) → S7 (prep scene) → S8 (final).
+- 2026-11-15 gabi: root cause ng paulit-ulit na "Connection revoked" sa Unity MCP — nasa console: "Account API
+  did not become accessible within 30 seconds... due to network issues or editor focus." Hindi ito code bug;
+  nangyayari pag UNFOCUSED/background ang Unity Editor window nang matagal (ang cloud account/entitlement check
+  ni Unity.AI.Toolkit ay nag-timeout). Kapag nangyari ito: huwag i-kill/i-relaunch ang Unity, isulat sa Log,
+  huminto. Hindi ito maaayos ng loop mismo — kailangan ni Niel na panatilihing may focus/visible ang Unity window
+  paminsan-minsan (hindi kailangang active-click, basta hindi matagal na-minimize/covered).
 - 2026-11-15: Idinagdag ang QA subagent review (section 3b) — gamitin ito bawat milestone bago lagyan ng `[x]`.
