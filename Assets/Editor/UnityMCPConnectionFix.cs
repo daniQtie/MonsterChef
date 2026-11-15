@@ -7,12 +7,12 @@ using Unity.AI.MCP.Editor;
 /// Overrides Unity AI Assistant MCP's "Max Direct Connections" cap.
 /// Unity ties this to the account's entitlement (paid AI plan = N, free = 0).
 /// Free accounts hit "Up to 0 direct connections allowed" → all MCP tool calls
-/// fail with "Connection revoked". This script forces the cap to 5.
+/// fail with "Connection revoked". This script forces the cap to 20.
 /// </summary>
 [InitializeOnLoad]
 public static class UnityMCPConnectionFix
 {
-    const int OverrideMaxDirect = 5;
+    const int OverrideMaxDirect = 20; // was 5: hit "limit reached (5/5)" with many Claude sessions open (each has its own relay)
 
     static UnityMCPConnectionFix()
     {
@@ -23,7 +23,7 @@ public static class UnityMCPConnectionFix
         EditorApplication.delayCall += Apply;
     }
 
-    [MenuItem("Tools/Monster Chef/Firebase/Fix Unity MCP Connection Cap (force MaxDirect=5)")]
+    [MenuItem("Tools/Monster Chef/Firebase/Fix Unity MCP Connection Cap (force MaxDirect=20)")]
     public static void ApplyMenu() => Apply();
 
     static void Apply()
