@@ -32,11 +32,27 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 - Gabi-gabi: **Adobo PlaythroughTest dapat PASS pa rin** (regression). Kapag nasira mo ito → ayusin bago tumuloy.
 - BAWAL bawasan o luwagan ang mga check: huwag tanggalin/i-skip ang check, huwag baguhin ang expected na score/stars/errors,
   huwag i-catch ang failure para pumasa. Puwede lang MAGDAGDAG ng check.
-- **[x] lang kapag LAHAT ng bahagi ng DONE check ay pumasa.** May kulang kahit isa → iwang `[ ]`, at isulat sa ilalim
-  ng milestone kung ano pa ang kulang (`KULANG: ...`).
-- Visual: TINGNAN ang screenshots bawat takbo (Read ang .png) — lahat ng bagong shots ng binagong scene + ang Result/
-  Inilapag/Naghahalo shots ng regression. Isulat sa ulat kung ILAN ang tiningnan. BAWAL isulat na "walang bug"
-  kung hindi tiningnan. Bawat bug na makita → screenshot link + kung saan titingin.
+- **[x] lang kapag LAHAT ng bahagi ng DONE check ay pumasa, KASAMA ang QA review sa ibaba.** May kulang kahit isa →
+  iwang `[ ]`, at isulat sa ilalim ng milestone kung ano pa ang kulang (`KULANG: ...`).
+
+### 3b. Independent QA review (bagong hakbang — hindi ikaw mismo ang humuhusga sa itsura)
+Pumasa man ang test (score/stars/exit code), hindi pa rin dapat ikaw (yung sumulat ng code) ang magsabing "maganda
+na ang itsura" — baka bias ka sa sarili mong ginawa. Kaya PAGKATAPOS pumasa ang automated test ng isang milestone,
+bago lagyan ng `[x]`:
+1. Gamitin ang **Agent tool, subagent_type "general-purpose", model "sonnet"**, bagong context (walang alam sa code
+   o disenyo na ginawa mo).
+2. Prompt ng subagent: **ibigay LANG** (a) ang listahan ng bagong screenshot (`TestReports/PlaythroughTest/*.png`
+   + labels.txt), (b) isang pangungusap kung ano ang dapat nangyayari sa milestone na ito (hal. "dapat makita at
+   readable ang resulta card, maayos ang galaw ng kamay, walang nakikitang glitch"). HUWAG ibigay ang code o kung
+   paano ito ginawa — titingnan lang niya ang resulta, parang bagong estudyanteng naglalaro.
+3. Sabihin sa subagent: maghanap ng kahit anong hindi maganda — hindi readable na text, kakaibang galaw ng kamay,
+   bagay na lumulutang/tumatagos/nawawala, mali ang kulay/laki, putol na UI, atbp. Isulat lahat, kahit maliit.
+4. Kung may nahanap ang QA subagent na HINDI covered ng automated test: ituring itong bug — ayusin, patakbuhin ulit
+   ang test, patakbuhin ulit ang QA review, bago lagyan ng `[x]`.
+5. Isulat sa ulat: "QA review: [ok / X issue(s) found + paano inayos]".
+- Visual (regular, hindi lang QA subagent): TINGNAN ang screenshots bawat takbo (Read ang .png) — lahat ng bagong
+  shots ng binagong scene + ang Result/Inilapag/Naghahalo shots ng regression. Isulat sa ulat kung ILAN ang tiningnan.
+  BAWAL isulat na "walang bug" kung hindi tiningnan. Bawat bug na makita → screenshot link + kung saan titingin.
 
 ## 4. Kailan titigil (alinman ang mauna)
 - 90 minuto mula simula; o weekly usage +12 points mula simula; o 5-hour ≥ 80% (i-check ang usage pagkatapos ng bawat milestone).
@@ -64,7 +80,7 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 4. Huling mensahe ng session: maikling buod + link sa ulat.
 
 ## 7. Mga paalala mula kay Niel (basahin bawat takbo; mas mataas kaysa NIGHTLY_PROGRESS.md)
-- 2026-11-15: **Hindi pa tapos ang S0** kahit naka-[x] sa NIGHTLY_PROGRESS.md — kulang pa ang screenshot framing
-  fix ng PlaythroughTest (hal. sa `TestReports/PlaythroughTest/16.png` nasa itaas at putol ang result card kahit
-  0° ang sabi ng test log; mukhang iba ang camera na kinukunan ng screenshot sa camera na ina-aim — `grab.headCamera`
-  vs. ang LeftEye na nagre-render sa laptop mode). Gawin muna ito, ibalik ang S0 sa `[ ]` hanggang pumasa, saka S1.
+- 2026-11-15: S0 (screenshot framing) + S1–S4 (Sinigang recipe/props/scene) tapos na, commit `8b3dbf3` sa `main`.
+  Naayos din: ilang .fbx may baked Blender camera/light (`FixModelImportCameras.cs`) — patakbuhin ito bawat
+  bagong model. Susunod: S5 (hand poses) → S6 (readability) → S7 (prep scene) → S8 (final).
+- 2026-11-15: Idinagdag ang QA subagent review (section 3b) — gamitin ito bawat milestone bago lagyan ng `[x]`.
