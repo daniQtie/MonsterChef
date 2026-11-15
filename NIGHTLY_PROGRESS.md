@@ -46,14 +46,16 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       (binubura ng Unity ang Temp pag-quit) + command-line entry na may exit code (gaya ng PlaythroughTest);
       ayusin ang screenshot framing ng PlaythroughTest (hindi tumatapat ang screenshot sa camera na ina-aim).
       DONE kapag: tumatakbo ang Hand Pose Report sa CLI at may screenshots sa TestReports/HandPose; Adobo PlaythroughTest PASS.
-- [ ] S1. Sinigang recipe (table sa itaas) sa `RecipeManager.SinigangSteps`. DONE: compile OK + Adobo test PASS.
-- [ ] S2. Placeholder models (6) sa `Assets/Models/Placeholders/` (procedural, may tamang kulay/laki, CPU-readable kung hihiwain).
-      DONE: nakalista sa "Models" sa itaas.
-- [ ] S3. `Assets/Editor/BuildSinigangScene.cs` (idempotent, confirm dialog): kopya ng Adobo kitchen
-      (compact layout, arms, lens, WebRTC, safety, kitchen theme, score HUD, stations) → SinigangScene, kaldero sa kalan
-      (hindi kawali), lahat ng ingredient nakaayos tulad ng Adobo. DONE: bukas ang scene na walang console error.
-- [ ] S4. Serve-to-hand para sa kahit anong dish (sinigang sa mangkok) + gas-knob rule para sa recipe na may Cook sa gitna.
-      DONE: `PlaythroughTest` sa SinigangScene — parehong scenario PASS — at Adobo PASS pa rin.
+- [x] S1. Sinigang recipe (table sa itaas) sa `RecipeManager.SinigangSteps`. DONE: compile OK + Adobo test PASS.
+- [x] S2. Placeholder models (6) sa `Assets/Models/Placeholders/` (SinigangProps.cs). DONE.
+- [x] S3. `Assets/Editor/BuildSinigangScene.cs` — kopya ng Adobo kitchen, kaldero sa kalan (dating Pan),
+      sangkap nakaayos sa mga kilalang spot ng Adobo ingredients. DONE: scene bukas, walang console error.
+- [x] S4. Serve-to-hand (ginamit ang existing AdoboServeToHand pattern, pot-contents recolor sa sinigang broth)
+      + Cook step sa gitna. DONE: `PlaythroughTest` sa SinigangScene PASS (100/3*/0, 75/1*/3), Adobo PASS pa rin.
+      NOTE: bug na natuklasan habang dito: ilang .fbx (hal. CookingPot.fbx) may baked Blender camera/light na
+      nag-cause ng extra full-screen render pass (performance) + sumobrang liwanag (puting-puti ang SinigangScene).
+      Fixed sa `FixModelImportCameras.cs` (40 models, importCameras+importLights OFF) — dapat patakbuhin din ito
+      sa future na i-import na model.
 - [ ] S5. Kamay: held poses / grips ng mga bagong item, walang kakaibang galaw (pag-ikot, pagtagos, paglutang, crossed arms).
       DONE: Hand Pose Report sa SinigangScene, bawat isyu may screenshot link at naayos o nakalista.
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
@@ -66,4 +68,8 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
 
 ## Log (pinakabago sa itaas)
+- 2026-11-15 (araw, Niel mismo ang nag-drive) — S1-S4 tapos. Commit `8b3dbf3` sa `main` (direkta, hindi sa
+  nightly/sinigang — supervised session ito, hindi ang unattended loop). SinigangScene PASS, Adobo PASS.
+  Susunod: S5 (hand poses) → S6 (readability) → S7 (prep scene) → S8 (final).
+- 2026-11-15 gabi — S0 tapos (DONE check): Hand Pose Report CLI (`HandPoseReport.RunFromCommandLine`, exit 0, 17 screenshots sa TestReports/HandPose) + Adobo PlaythroughTest PASS (exit 0). HINDI pa nagagawa: ayusin ang screenshot framing ng PlaythroughTest (hindi pa na-diagnose). Usage sa simula: weekly 11%, 5-hour 35%.
 - 2026-11-15 — Na-set up ang loop. Baseline: Adobo PlaythroughTest PASS (commit b8d7f61).
