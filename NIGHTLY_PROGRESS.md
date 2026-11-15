@@ -70,6 +70,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 - 2026-11-15: May merge conflict ang main → nightly/sinigang sa Log ng NIGHTLY_PROGRESS.md. Pakiresolba (o payagan akong i-resolve sa supervised session); hangga't ganito, hihinto ang loop sa check #4.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-16 00:46 (loop run9) — Na-merge ang main (db06115). Huminto: MCP revoked sa 2nd call (Refresh), 2 retry pumalya. Walang milestone. Tingnan `TestReports/Nightly/2026-11-16-run9.md`. Usage: weekly 31→32%, 5-hour 66→69%.
 - 2026-11-16 00:37 (loop run8) — S0 minarkahang [x] (ayon sa NIGHTLY_LOOP §7). S5: HandPoseReportRunner Sinigang-aware (compile OK). Huminto: MCP "Connection revoked" pagkatapos ng recompile, 2 retry pumalya. Tingnan `TestReports/Nightly/2026-11-16.md`. Usage: weekly 30→31%, 5-hour 58→60%.
 - 2026-11-15 21:54 (loop, run 7) — HINDI nagsimula: Unity MCP "Connection revoked" kahit 2 retry na may ~45s pagitan (ayon sa bagong retry rule). Walang ginalaw na milestone. Tingnan `TestReports/Nightly/2026-11-15-run7.md`. Usage: weekly 26%, 5-hour 32%.
 - 2026-11-15 21:43 (loop, run 5) — HINDI nagsimula: Unity MCP "Connection revoked" ulit (RunCommand + GetConsoleLogs). Walang ginalaw na milestone. Tingnan `TestReports/Nightly/2026-11-15-run5.md`. Usage: weekly 26%, 5-hour 25%.
