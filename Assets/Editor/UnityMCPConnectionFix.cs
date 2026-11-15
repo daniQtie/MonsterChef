@@ -21,6 +21,23 @@ public static class UnityMCPConnectionFix
         // a recompile — MCP then stays "Connection revoked" until someone clicks the Unity window.
         Apply();
         EditorApplication.delayCall += Apply;
+        // Unity re-applies the ACCOUNT entitlement (free plan = 0) whenever Account.settings changes —
+        // e.g. when the cloud account finishes loading ~30 s after a domain reload. That silently wiped
+        // our override → new MCP clients denied ("Your Unity plan doesn't include MCP connections").
+        // Re-assert the override every time the policy changes.
+        UnityMCPBridge.MaxDirectConnectionsPolicyChanged += OnPolicyChanged;
+    }
+
+    static bool s_Reapplying;
+
+    static void OnPolicyChanged()
+    {
+        if (s_Reapplying) return;
+        int current;
+        try { current = UnityMCPBridge.MaxDirectConnectionsResolver(); } catch { return; }
+        if (current == OverrideMaxDirect || current < 0) return; // already ours, or unlimited
+        s_Reapplying = true;
+        try { Apply(); } finally { s_Reapplying = false; }
     }
 
     [MenuItem("Tools/Monster Chef/Firebase/Fix Unity MCP Connection Cap (force MaxDirect=20)")]
