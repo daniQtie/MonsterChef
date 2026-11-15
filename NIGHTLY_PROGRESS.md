@@ -68,6 +68,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
 
 ## Log (pinakabago sa itaas)
+- 2026-11-15 21:12 — HINDI nagsimula (run 3): Unity MCP "Connection revoked" ulit sa RunCommand. Walang nagawa. Tingnan TestReports/Nightly/2026-11-15-run3.md. Usage: weekly 24%, 5-hour 12%.
 - 2026-11-15 20:30 — HINDI nagsimula: Unity MCP "Connection revoked" pagkatapos ng unang tawag (Unity bukas). Walang nagawa. Tingnan TestReports/Nightly/2026-11-15.md. Usage simula: weekly 23%, 5-hour 8%.
 - 2026-11-15 (araw, Niel mismo ang nag-drive) — S1-S4 tapos. Commit `8b3dbf3` sa `main` (direkta, hindi sa
   nightly/sinigang — supervised session ito, hindi ang unattended loop). SinigangScene PASS, Adobo PASS.
