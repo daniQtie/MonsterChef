@@ -6,7 +6,12 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 ## 1. Bago magsimula (kapag may pumalya → huminto, isulat sa Log ng NIGHTLY_PROGRESS.md kung bakit)
 1. Tandaan ang oras ng simula. Kunin ang usage (`get_usage`): itala ang weekly % at 5-hour %.
    - Kapag weekly ≥ 85% o 5-hour ≥ 80% → huwag magsimula.
-2. Kapag bukas ang Unity (`tasklist` may `Unity.exe`) → ginagamit ni Niel → huwag magsimula.
+2. Kapag bukas ang Unity (`tasklist` may `Unity.exe`): iwanan nakabukas, GAMITIN ito via Unity MCP
+   (`Unity_RunCommand`) sa trabaho ng section 2 — HUWAG ulit buksan/i-relaunch ng CLI. Tingnan muna kung
+   tumutugon ang MCP (hal. simpleng `Unity_GetConsoleLogs` o query ng `EditorApplication.isPlaying`):
+   - Tumutugon AT `isPlaying == false` → ituloy, gamitin ang editor via MCP.
+   - `isPlaying == true` (posibleng aktibong Play session ni Niel) → huwag galawin, huwag magsimula.
+   - Hindi tumutugon ang MCP (naka-lock/hang) → huwag i-kill, huwag magsimula; isulat sa Log, subukan sa susunod na takbo.
 3. `git status` sa `main`: kapag may hindi naka-commit na pagbabago → kay Niel iyon → huwag galawin, huwag magsimula.
 4. Branch: kung wala pa ang `nightly/sinigang`, gawin mula sa `main`. Kung meron, `git checkout nightly/sinigang`
    at `git merge main` (para makuha ang bagong gawa ni Niel). May conflict → `git merge --abort`, bumalik sa main, huminto.
