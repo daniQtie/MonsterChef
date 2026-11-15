@@ -66,8 +66,10 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
+- 2026-11-15: May merge conflict ang main → nightly/sinigang sa Log ng NIGHTLY_PROGRESS.md. Pakiresolba (o payagan akong i-resolve sa supervised session); hangga't ganito, hihinto ang loop sa check #4.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-15 21:38 — HINDI nagsimula (run 4): Unity MCP "Connection revoked" ulit + merge conflict ng main sa NIGHTLY_PROGRESS.md (in-abort). Tingnan TestReports/Nightly/2026-11-15-run4.md. Usage: weekly 24%, 5-hour 15%.
 - 2026-11-15 21:12 — HINDI nagsimula (run 3): Unity MCP "Connection revoked" ulit sa RunCommand. Walang nagawa. Tingnan TestReports/Nightly/2026-11-15-run3.md. Usage: weekly 24%, 5-hour 12%.
 - 2026-11-15 20:30 — HINDI nagsimula: Unity MCP "Connection revoked" pagkatapos ng unang tawag (Unity bukas). Walang nagawa. Tingnan TestReports/Nightly/2026-11-15.md. Usage simula: weekly 23%, 5-hour 8%.
 - 2026-11-15 (araw, Niel mismo ang nag-drive) — S1-S4 tapos. Commit `8b3dbf3` sa `main` (direkta, hindi sa
