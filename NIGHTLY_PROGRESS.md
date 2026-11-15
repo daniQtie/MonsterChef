@@ -58,6 +58,9 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       sa future na i-import na model.
 - [ ] S5. Kamay: held poses / grips ng mga bagong item, walang kakaibang galaw (pag-ikot, pagtagos, paglutang, crossed arms).
       DONE: Hand Pose Report sa SinigangScene, bawat isyu may screenshot link at naayos o nakalista.
+      KULANG (run10): report tumakbo (19 shots) pero may 5 isyu na hindi pa naaayos — walang SlicedIngredient ang
+      onion/tomato/radish, halos di kita ang kutsilyo sa puting board, puting dahon ng labanos, CHOP text tumatama
+      sa score, walang serve shot. Wala pang QA review. Tingnan `TestReports/Nightly/2026-11-16-run10.md`.
       KULANG: runner Sinigang-aware na (2026-11-16, compile OK) pero HINDI pa napapatakbo ang report + QA review.
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
       HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
@@ -70,6 +73,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 - 2026-11-15: May merge conflict ang main → nightly/sinigang sa Log ng NIGHTLY_PROGRESS.md. Pakiresolba (o payagan akong i-resolve sa supervised session); hangga't ganito, hihinto ang loop sa check #4.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-16 02:23 (loop run10) — 90 min. S5 Hand Pose Report sa SinigangScene TUMAKBO (19 shots), 5 isyu nakalista (S5 KULANG). Root cause ng natitigil na Play: naka-minimize ang Unity window. MCP nag-hang sa dulo (baka naka-Play pa ang Unity). Usage: weekly 33→39%, 5-hour 75→36% (reset). Ulat: `TestReports/Nightly/2026-11-16-run10.md`.
 - 2026-11-16 00:46 (loop run9) — Na-merge ang main (db06115). Huminto: MCP revoked sa 2nd call (Refresh), 2 retry pumalya. Walang milestone. Tingnan `TestReports/Nightly/2026-11-16-run9.md`. Usage: weekly 31→32%, 5-hour 66→69%.
 - 2026-11-16 00:37 (loop run8) — S0 minarkahang [x] (ayon sa NIGHTLY_LOOP §7). S5: HandPoseReportRunner Sinigang-aware (compile OK). Huminto: MCP "Connection revoked" pagkatapos ng recompile, 2 retry pumalya. Tingnan `TestReports/Nightly/2026-11-16.md`. Usage: weekly 30→31%, 5-hour 58→60%.
 - 2026-11-15 21:54 (loop, run 7) — HINDI nagsimula: Unity MCP "Connection revoked" kahit 2 retry na may ~45s pagitan (ayon sa bagong retry rule). Walang ginalaw na milestone. Tingnan `TestReports/Nightly/2026-11-15-run7.md`. Usage: weekly 26%, 5-hour 32%.
