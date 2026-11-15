@@ -68,6 +68,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
 
 ## Log (pinakabago sa itaas)
+- 2026-11-15 21:11 (loop) — HINDI nagsimula: Unity MCP "Connection revoked" (2nd call onward). Walang ginalaw na milestone. Tingnan `TestReports/Nightly/2026-11-15b.md`. Usage: weekly 24%, 5-hour 12%.
 - 2026-11-15 (araw, Niel mismo ang nag-drive) — S1-S4 tapos. Commit `8b3dbf3` sa `main` (direkta, hindi sa
   nightly/sinigang — supervised session ito, hindi ang unattended loop). SinigangScene PASS, Adobo PASS.
   Susunod: S5 (hand poses) → S6 (readability) → S7 (prep scene) → S8 (final).
