@@ -107,6 +107,13 @@ public static class HandPoseReport
         EditorApplication.delayCall += () => BuildSheet(true);
     }
 
+    [MenuItem("Tools/Monster Chef/Hand Pose Report (Sinigang)")]
+    public static void RunSinigang()
+    {
+        if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; return; }
+        StartRun("Assets/Scenes/SinigangScene.unity");
+    }
+
     [MenuItem("Tools/Monster Chef/Hand Pose Report (rebuild sheet only)")]
     public static void RebuildSheet() => BuildSheet(true);
 

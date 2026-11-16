@@ -18,6 +18,8 @@ public class AdoboServeToHand : MonoBehaviour
     [Header("Refs (wired by BuildAdoboProps.cs)")]
     [Tooltip("The finished plated-adobo model. Hidden until the Serve step.")]
     public GameObject platedAdobo;
+    [Tooltip("Recipe whose Serve step puts this dish in the hand (Adobo, Sinigang...).")]
+    public string serveRecipe = "Adobo";
     public HandController hand;
     public GrabSystem grab;
     public Camera headCamera;
@@ -92,7 +94,7 @@ public class AdoboServeToHand : MonoBehaviour
         if (!holding)
         {
             // Auto-trigger when the cook timer advances the recipe into the Serve step.
-            if (rm.RecipeName == "Adobo" && rm.IsServeStep) GiveToHand();
+            if (rm.RecipeName == serveRecipe && rm.IsServeStep) GiveToHand();
             return;
         }
 

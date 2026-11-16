@@ -295,7 +295,7 @@ public class PlaythroughTestRunner : MonoBehaviour
         }
 
         var serve = FindFirstObjectByType<AdoboServeToHand>();
-        if (serve != null && rm.RecipeName == "Adobo")
+        if (serve != null && rm.RecipeName == serve.serveRecipe)
         {
             yield return WaitUntil(() => AdoboServeToHand.HeldDish != null, 4f, "lumabas ang adobo sa kamay"); if (fail != null) yield break;
             yield return Shot(null, "Hawak ang lutong ulam");

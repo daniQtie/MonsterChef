@@ -29,6 +29,9 @@ public class SlicedIngredient : MonoBehaviour
              "first chunk is revealed so the chunks-only view takes over.")]
     public Renderer wholeRenderer;
 
+    [Tooltip("Extra parts of the whole ingredient (stem, onion tip, radish leaves) hidden on the FIRST chop — they are not part of wholeRenderer so the planar cut can't clip them.")]
+    public List<Renderer> hideOnFirstCut = new List<Renderer>();
+
     [Header("Chunk mode (chicken-style)")]
     [Tooltip("Random direction-and-strength a popped-off chunk drifts before settling on the board.")]
     public float chunkPopForce = 0.06f;
@@ -448,6 +451,8 @@ public class SlicedIngredient : MonoBehaviour
         if (mode == Mode.EqualSlices) return SliceNext();
 
         if (queue.Count == 0) return false;
+
+        foreach (var r in hideOnFirstCut) if (r != null) r.enabled = false;
 
         // VR comfort: the knife (and the player's hand) visibly clip through the whole
         // ingredient mesh on a chop. Briefly hide the renderer right at chop-apex so the

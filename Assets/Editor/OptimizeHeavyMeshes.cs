@@ -107,7 +107,7 @@ public static class OptimizeHeavyMeshes
 
     // ── vertex clustering ──
 
-    static Mesh Simplify(Mesh src, int targetTris)
+    internal static Mesh Simplify(Mesh src, int targetTris)
     {
         Mesh best = null;
         // Increase grid resolution until we reach the target (first result >= target wins).

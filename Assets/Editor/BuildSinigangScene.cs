@@ -101,15 +101,33 @@ public static class BuildSinigangScene
         }
 
         // fixed swaps (same role): whole chicken → radish (cut, big), soy → patis (pour), vinegar → water
-        Put(BuildAdoboPrepScene.Model("Assets/Models/Daikonleavs.fbx", 0.30f), "Radish", First("Chicken"), true, true);
+        var radish = Put(RadishVisual(0.30f), "Radish", First("Chicken"), true, true);
         Put(SinigangProps.Patis(), "Patis", First("SoySauce"), false, false);
         Put(SinigangProps.WaterPitcher(), "Water", First("Vinegar"), true, false);
         // the rest on the freed garlic / bay-leaf spots, spread out
         Put(BuildAdoboPrepScene.Model("Assets/Models/Meat Raw.glb", 0.14f), "Pork", Farthest(), true, false);
         Put(SinigangProps.Kangkong(), "Kangkong", Farthest(), true, false);
         Put(BuildAdoboPrepScene.Sachet(), "SinigangMix", Farthest(), true, false);
-        Put(SinigangProps.Onion(), "Onion", Farthest(), true, true);
-        Put(SinigangProps.Tomato(), "Tomato", Farthest(), true, true);
+        var onion = Put(SinigangProps.Onion(), "Onion", Farthest(), true, true);
+        var tomato = Put(SinigangProps.Tomato(), "Tomato", Farthest(), true, true);
+
+        // S5 - real knife slices (planar cut + solid cap, like the Adobo chicken/garlic) instead of the
+        // legacy x0.88 shrink. One piece per required chop (recipe: onion 4, tomato 4, radish 6).
+        AddPlanarSlices(onion, "Bulb", 4, new Color(0.93f, 0.86f, 0.92f), "OnionInside");
+        AddPlanarSlices(tomato, "Body", 4, new Color(0.88f, 0.22f, 0.16f), "TomatoInside");
+        AddPlanarSlices(radish, "Body", 6, new Color(0.97f, 0.96f, 0.92f), "RadishInside");
+
+        // S5 - the white knife was invisible on the white board: wood-coloured board (this scene only).
+        var board = GameObject.Find("CuttingBoard_low_J");
+        if (board) foreach (var r in board.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Mat("BoardWood", new Color(0.66f, 0.46f, 0.27f), 0.25f);
+        // S5/S6 - the diegetic "CHOP 0/4" text filled the close-up chop view and hit the SCORE pill.
+        var cs = Object.FindFirstObjectByType<CuttingStation>();
+        if (cs != null && cs.counterLabel != null)
+        {
+            cs.counterLabel.characterSize = 0.008f;
+            cs.counterLabel.transform.position += new Vector3(0f, -0.12f, 0.18f);   // lower + behind the board
+            EditorUtility.SetDirty(cs.counterLabel);
+        }
 
         // ── 4. Frying pan → cooking pot (kaldero) ──
         var pan = BuildAdoboPrepScene.Root("Pan");
@@ -162,11 +180,147 @@ public static class BuildSinigangScene
             }
         }
 
+        // ── 6. Serve-to-hand: plated adobo → sinigang bowl ──
+        var serve = Object.FindFirstObjectByType<AdoboServeToHand>(FindObjectsInactive.Include);
+        if (serve == null) throw new System.Exception("Walang AdoboServeToHand sa kinopyang scene");
+        GameObject plate = null;
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.name.StartsWith("deep_porcelain_plate")) { plate = t.gameObject; break; }
+        var bowl = SinigangProps.SinigangBowl(plate);
+        bowl.name = "SinigangBowl_Served";
+        if (serve.platedAdobo != null)
+        {
+            bowl.transform.position = serve.platedAdobo.transform.position;
+            bowl.transform.SetParent(serve.platedAdobo.transform.parent, true);
+            Object.DestroyImmediate(serve.platedAdobo);
+        }
+        bowl.transform.rotation = Quaternion.identity;
+        foreach (var c in bowl.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+        bowl.SetActive(false);
+        serve.platedAdobo = bowl;
+        serve.serveRecipe = "Sinigang";
+        serve.heldLocalEuler = Vector3.zero;     // the adobo FBX lay on its edge (-90 X); the bowl is upright
+        serve.placedWorldEuler = Vector3.zero;
+        EditorUtility.SetDirty(serve);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         EnsureInBuildSettings(DST);
         AssetDatabase.SaveAssets();
         Debug.Log($"[BuildSinigangScene] DONE → {DST}  (radish/patis/water/pork/kangkong/sinigang-mix/onion/tomato placed, pan → pot)");
+    }
+
+    const string GEN_DIR = "Assets/Models/Generated/Sinigang";
+
+    /// Daikonleavs.fbx = ONE mesh: sub-mesh 0 = leaves (200k tris, no textures -> imported white),
+    /// sub-mesh 1 = radish body (1.3k tris). Split into two CPU-readable mesh assets so the body can be
+    /// planar-cut on its own and the leaves are light (live stream) and green.
+    static GameObject RadishVisual(float maxSize)
+    {
+        var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Daikonleavs.fbx");
+        var mf = src ? src.GetComponentInChildren<MeshFilter>(true) : null;
+        if (mf == null || mf.sharedMesh == null || mf.sharedMesh.subMeshCount < 2) throw new System.Exception("Daikonleavs.fbx: inaasahang 2 sub-mesh");
+        if (!AssetDatabase.IsValidFolder("Assets/Models/Generated")) AssetDatabase.CreateFolder("Assets/Models", "Generated");
+        if (!AssetDatabase.IsValidFolder(GEN_DIR)) AssetDatabase.CreateFolder("Assets/Models/Generated", "Sinigang");
+        Mesh body = SubMeshAsset(mf.sharedMesh, 1, $"{GEN_DIR}/Radish_Body.asset", 0);
+        Mesh leaves = SubMeshAsset(mf.sharedMesh, 0, $"{GEN_DIR}/Radish_Leaves.asset", 6000);
+
+        var g = new GameObject("RadishVis");
+        var b = new GameObject("Body"); b.transform.SetParent(g.transform, false);
+        b.AddComponent<MeshFilter>().sharedMesh = body;
+        b.AddComponent<MeshRenderer>().sharedMaterial = Mat("RadishBody", new Color(0.96f, 0.95f, 0.90f), 0.45f);
+        var l = new GameObject("Leaves"); l.transform.SetParent(g.transform, false);
+        l.AddComponent<MeshFilter>().sharedMesh = leaves;
+        l.AddComponent<MeshRenderer>().sharedMaterial = Mat("RadishLeaf", new Color(0.24f, 0.52f, 0.18f), 0.30f);
+        g.transform.localRotation = mf.transform.rotation;
+        BuildAdoboPrepScene.FitMax(g, maxSize);
+        return g;
+    }
+
+    static Mesh SubMeshAsset(Mesh src, int sub, string path, int simplifyTo)
+    {
+        var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (existing != null) return existing;
+        var v = src.vertices; var n = src.normals; var uv = src.uv;
+        var tri = src.GetTriangles(sub);
+        var map = new Dictionary<int, int>();
+        var nv = new List<Vector3>(); var nn = new List<Vector3>(); var nuv = new List<Vector2>();
+        var nt = new int[tri.Length];
+        for (int i = 0; i < tri.Length; i++)
+        {
+            if (!map.TryGetValue(tri[i], out int k))
+            {
+                k = nv.Count; map[tri[i]] = k;
+                nv.Add(v[tri[i]]);
+                if (n.Length == v.Length) nn.Add(n[tri[i]]);
+                if (uv.Length == v.Length) nuv.Add(uv[tri[i]]);
+            }
+            nt[i] = k;
+        }
+        var m = new Mesh { indexFormat = nv.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        m.SetVertices(nv); if (nn.Count == nv.Count) m.SetNormals(nn); if (nuv.Count == nv.Count) m.SetUVs(0, nuv);
+        m.SetTriangles(nt, 0);
+        if (nn.Count != nv.Count) m.RecalculateNormals();
+        m.RecalculateBounds();
+        if (simplifyTo > 0 && nt.Length / 3 > simplifyTo)
+        {
+            var lp = OptimizeHeavyMeshes.Simplify(m, simplifyTo);
+            Object.DestroyImmediate(m);
+            m = lp;
+        }
+        m.name = System.IO.Path.GetFileNameWithoutExtension(path);
+        AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
+    /// Planar knife slices on a primitive/split ingredient: `wholePart` (child renderer name) is cut by
+    /// the ChickenCrossSection shader; every other renderer is hidden on the first chop; one solid piece
+    /// per chop appears on the cut slab, then all pieces pile up at the item's home spot when diced.
+    static void AddPlanarSlices(GameObject item, string wholePart, int pieces, Color interior, string pieceMat)
+    {
+        Renderer whole = null;
+        var others = new List<Renderer>();
+        foreach (var r in item.GetComponentsInChildren<Renderer>(true))
+            if (whole == null && r.name == wholePart) whole = r; else others.Add(r);
+        if (whole == null) throw new System.Exception($"{item.name}: walang '{wholePart}' na renderer");
+        var shader = Shader.Find("MonsterChef/ChickenCrossSection");
+        if (shader == null) throw new System.Exception("Walang MonsterChef/ChickenCrossSection shader");
+
+        var old = item.transform.Find("_SlicedChunks"); if (old) Object.DestroyImmediate(old.gameObject);
+        var holder = new GameObject("_SlicedChunks"); holder.transform.SetParent(item.transform, false);
+        Bounds wb = whole.bounds;
+        float longest = Mathf.Max(wb.size.x, wb.size.z);
+        Vector3 ps = new Vector3(longest / pieces * 1.1f, wb.size.y * 0.75f, Mathf.Min(wb.size.x, wb.size.z) * 0.8f);
+        var mat = Mat(pieceMat, interior, 0.45f);
+
+        // pile spot = the item's home position, seated on the table
+        var spot = new GameObject(item.name + "_PileSpot");
+        spot.transform.position = new Vector3(wb.center.x, BuildAdoboPrepScene.WorldBounds(item).min.y + ps.y * 0.5f, wb.center.z);
+        spot.transform.SetParent(item.transform.parent, true);
+
+        var si = item.GetComponent<SlicedIngredient>();
+        if (si == null) si = item.AddComponent<SlicedIngredient>();
+        si.mode = SlicedIngredient.Mode.Chunks;
+        si.wholeRenderer = whole;
+        si.crossSectionShader = shader;
+        si.interiorColor = interior;
+        si.keepChunksInPlace = true;
+        si.pieceTarget = spot.transform;
+        si.hideOnFirstCut = others;
+        si.chunks.Clear(); si.pieceOffsets.Clear();
+        int cols = Mathf.CeilToInt(Mathf.Sqrt(pieces));
+        for (int i = 0; i < pieces; i++)
+        {
+            var p = BuildAdoboPrepScene.Part(PrimitiveType.Sphere, "Slice" + i, holder.transform, Vector3.zero, Vector3.one, Vector3.zero, mat);
+            p.transform.position = wb.center;
+            p.transform.rotation = Quaternion.identity;
+            Vector3 ls = holder.transform.lossyScale;
+            p.transform.localScale = new Vector3(ps.x / ls.x, ps.y / ls.y, ps.z / ls.z);
+            si.chunks.Add(p.transform);
+            int c = i % cols, row = i / cols;
+            si.pieceOffsets.Add(new Vector3((c - (cols - 1) * 0.5f) * ps.x * 1.3f, 0f, (row - 0.5f) * ps.z * 1.2f));
+        }
+        EditorUtility.SetDirty(si);
     }
 
     /// Seat the bounds-bottom-centre of `go` on a world point.
