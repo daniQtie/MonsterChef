@@ -26,18 +26,44 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 ## 2. Trabaho
 - Basahin ang `NIGHTLY_PROGRESS.md`; gawin ang SUSUNOD na hindi pa tapos na milestone (isa-isa, sa pagkakasunod).
 - Lahat ng scene change ay sa editor script (`Assets/Editor/*.cs`, idempotent) — tingnan ang CLAUDE.md.
-- Patakbuhin ang Unity sa command line (BACKGROUND, timeout 900 s; ~4 min bawat takbo):
-  ```
-  "/c/Program Files/Unity/Hub/Editor/6000.3.14f1/Editor/Unity.exe" -projectPath "C:/Users/umipi/MonsterChef" -executeMethod <Class.Method> [-testScene Assets/Scenes/X.unity] -logFile <scratchpad>/unity.log
-  ```
-  - Test: `PlaythroughTest.RunFromCommandLine` → exit 0 PASS, 2 FAIL, 3 hindi nakapagsimula, 4 watchdog.
-  - Pag-compile lang / editor builder: gumawa ng sariling `RunFromCommandLine`-style static method na nag-`EditorApplication.Exit`.
+- **ISANG Unity Editor lang, LAGING BUKAS (Niel, 2026-11-16).** HUWAG patakbuhin ang Unity sa command line
+  (`Unity.exe -executeMethod ...` ay nagbubukas ng bagong Unity at nagsasara pagkatapos — paulit-ulit na bukas/sara,
+  at hindi rin ito puwede habang bukas ang Editor). Gamitin ang NAKABUKAS na Editor via Unity MCP (`Unity_RunCommand`):
+  - Kung walang `Unity.exe` (Editor) na tumatakbo: buksan ito ISANG BESES sa simula
+    (`Start-Process "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -ArgumentList '-projectPath','"C:\Users\umipi\MonsterChef"'`),
+    hintayin sa `%LOCALAPPDATA%\Unity\Editor\Editor.log` ang `[MCP Fix] MaxDirect override applied`. Iwanang bukas
+    hanggang sa dulo ng takbo at PAGKATAPOS din (huwag isara sa §6).
+  - Pagkatapos mag-edit ng .cs: `Unity_RunCommand` → `AssetDatabase.Refresh()`, tapos i-FOCUS ang Unity window
+    (PowerShell: `ShowWindow(h, 9)` + `SetForegroundWindow(h)` sa `MainWindowHandle` ng Unity) — hindi nagre-recompile
+    ang naka-background/minimized na Editor. Hintayin sa Editor.log na dumami ang `MaxDirect override applied` (= tapos
+    ang domain reload) at walang `error CS`.
+  - Builder: `Unity_RunCommand` na tumatawag ng static method (hal. `BuildSinigangScene.Build()`).
+  - Test: `PlaythroughTest.Run("Assets/Scenes/X.unity", true)` → hintayin na ma-update ang
+    `TestReports/PlaythroughTest/result.json` (`pass`, score/stars/errors bawat scenario).
+  - Hand Pose Report: `HandPoseReport.RunSinigang()` (o `HandPoseReport.Run()` para sa Adobo) → hintayin ang
+    `TestReports/HandPose/labels.txt` + lahat ng .png.
+  - Ang "UNEXPECTED_ERROR ... SendMessage cannot be called during Awake" na sagot ng MCP ay WARNING lang — tumakbo pa rin
+    ang command (tingnan ang `[Log]` lines).
+  - **I-restart lang ang Unity kapag TALAGANG kailangan:** hindi na tumutugon ang MCP pagkatapos ng 2 retry na may ~45 s
+    pagitan, naka-crash/hang ang Editor, o binago ang Project Settings/package na kailangan ng restart. Isang beses lang,
+    isulat sa Log kung bakit. Bawal ang restart para lang "mag-refresh" o bawat test.
+  - Ang mga `RunFromCommandLine` method ay para LANG kapag walang Editor at hindi ito mabuksan — hindi default.
   - Huwag `cd` sa loob ng `TestReports/` (nila-lock ng Windows ang folder).
 - Pagkatapos ng bawat milestone: commit sa `nightly/sinigang` (malinaw na message + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`),
   lagyan ng [x] ang milestone, isulat sa Log.
 - **HUWAG TUMIGIL NANG MAAGA.** Pagkatapos ng isang milestone, tumuloy AGAD sa susunod. Bawal tapusin ang session
   (bawal ang huling mensahe/buod) hangga't walang tumatamang stop condition sa section 4. "Tapos na ang isang milestone"
   ay HINDI stop condition.
+
+## 2b. Model (Niel, 2026-11-16) — tipid sa usage
+- **Sonnet** ang default para sa magaan / paulit-ulit na trabaho: pagpapatakbo ng tests at Hand Pose Report, pagbasa ng
+  screenshots, QA review, pag-port ng parehong pattern sa ibang item/scene, simpleng pag-tweak ng value. Gawin ito via
+  **Agent tool na may `model: "sonnet"`** (bigyan ng maikli at kumpletong brief: files, ano ang gagawin, paano malalaman
+  na tapos).
+- **Opus 5.5** (ang session mismo, o Agent na `model: "opus"`) LANG kapag hindi na kaya ng Sonnet: bug na hindi naayos
+  pagkatapos ng 2 subok ng Sonnet, bagong disenyo/arkitektura, mahirap na IK/kamay/physics na problema.
+- Pagkatapos ma-solve ng Opus ang mahirap na bahagi → **balik sa Sonnet** para sa natitirang routine na trabaho.
+- Isulat sa ulat (§6) kung aling bahagi ang ginawa ng Sonnet at alin ang kinailangan ng Opus.
 
 ## 3. Ang HUKOM ay ang test, hindi ang sarili mong sabi
 - Tapos lang ang milestone kapag pumasa ang "DONE" check nito (exit code / report), hindi dahil "mukhang ok".
@@ -79,7 +105,7 @@ bago lagyan ng `[x]`:
 - Gumamit ng `yandere_simulator_cooking_club_props.glb`.
 
 ## 6. Pagtatapos (LAGI, kahit huminto nang maaga)
-1. Commit ang natapos; `git checkout main` para bumalik si Niel sa main.
+1. Commit ang natapos; `git checkout main` para bumalik si Niel sa main. **Iwanang BUKAS ang Unity** (huwag isara).
 2. Isulat ang ulat sa `TestReports/Nightly/<YYYY-MM-DD>.md` (Taglish, tawagin si Niel sa pangalan):
    - **Bakit huminto:** aling stop condition sa section 4 ang tumama (o aling "Bago magsimula" check ang pumalya).
    - Ano ang natapos (commit hashes) at ano ang `KULANG` pa; test results (exit codes).
