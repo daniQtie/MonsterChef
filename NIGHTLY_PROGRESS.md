@@ -58,10 +58,14 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       sa future na i-import na model.
 - [ ] S5. Kamay: held poses / grips ng mga bagong item, walang kakaibang galaw (pag-ikot, pagtagos, paglutang, crossed arms).
       DONE: Hand Pose Report sa SinigangScene, bawat isyu may screenshot link at naayos o nakalista.
-      KULANG (run10): report tumakbo (19 shots) pero may 5 isyu na hindi pa naaayos — walang SlicedIngredient ang
-      onion/tomato/radish, halos di kita ang kutsilyo sa puting board, puting dahon ng labanos, CHOP text tumatama
-      sa score, walang serve shot. Wala pang QA review. Tingnan `TestReports/Nightly/2026-11-16-run10.md`.
-      KULANG: runner Sinigang-aware na (2026-11-16, compile OK) pero HINDI pa napapatakbo ang report + QA review.
+      2026-11-16 (supervised, Niel): NAAYOS (9d36470, c5aa333) - planar slices sa onion/tomato/radish, radish split
+      (berdeng dahon, 200k->6k tris), kahoy na board, CHOP label sa ilalim ng SCORE, serve-to-hand bowl (Sinigang),
+      serve hinihintay na walang hawak, dish hindi na lumulutang. Sinigang + Adobo PlaythroughTest PASS.
+      KULANG (QA review 2026-11-16): (a) STIR: maliit/mali ang pwesto ng kaldero, humahalo ang sandok sa tabi nito,
+      may lumulutang na madilim na plane - TestReports/HandPose/17.png; (b) STIR text "CLICK to START stirring"
+      malaki, nakatagilid, naputol sa kanan (S6) - 16-18.png; (c) itim na sleeve shards sa ibabang sulok habang
+      naghihiwa - 10-15.png; (d) maliit na gulay bahagyang natatakpan pa rin ng kamay - 11/13.png;
+      (e) minor: patis/sachet/kangkong grip (07-09.png), mukhang plato ang mangkok (19.png).
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
       HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
 - [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
@@ -70,7 +74,6 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
-- 2026-11-15: May merge conflict ang main → nightly/sinigang sa Log ng NIGHTLY_PROGRESS.md. Pakiresolba (o payagan akong i-resolve sa supervised session); hangga't ganito, hihinto ang loop sa check #4.
 
 ## Log (pinakabago sa itaas)
 - 2026-11-16 02:23 (loop run10) — 90 min. S5 Hand Pose Report sa SinigangScene TUMAKBO (19 shots), 5 isyu nakalista (S5 KULANG). Root cause ng natitigil na Play: naka-minimize ang Unity window. MCP nag-hang sa dulo (baka naka-Play pa ang Unity). Usage: weekly 33→39%, 5-hour 75→36% (reset). Ulat: `TestReports/Nightly/2026-11-16-run10.md`.
