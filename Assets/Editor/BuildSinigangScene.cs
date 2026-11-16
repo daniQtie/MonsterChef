@@ -103,7 +103,22 @@ public static class BuildSinigangScene
         // fixed swaps (same role): whole chicken → radish (cut, big), soy → patis (pour), vinegar → water
         var radish = Put(RadishVisual(0.40f), "Radish", First("Chicken"), true, true);
         Put(SinigangProps.Patis(), "Patis", First("SoySauce"), false, false);
-        Put(SinigangProps.WaterPitcher(), "Water", First("Vinegar"), true, false);
+        var water = Put(SinigangProps.WaterPitcher(), "Water", First("Vinegar"), true, false);
+        // S5 - the 11 cm pitcher was wrapped like a bottle (fingers went through it): hold it by its HANDLE,
+        // like the pan (FirstPersonArms Handle grip keeps it level, handle through the fist).
+        var wHandle = water.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Handle");
+        if (wHandle != null)
+        {
+            var wi = water.GetComponent<IngredientInteractable>();
+            var wt = water.transform;
+            Vector3 jugCentre = wHandle.parent.position;   // WaterPitcherVis root = jug axis
+            wi.hasHandle = true;
+            wi.handlePoint = Quaternion.Inverse(wt.rotation) * (wHandle.position - wt.position);
+            Vector3 outW = wHandle.position - jugCentre; outW.y = 0f;
+            wi.handleAxis = (Quaternion.Inverse(wt.rotation) * outW).normalized;   // body -> handle end
+            wi.handGrip = IngredientInteractable.HandGrip.Handle;
+            EditorUtility.SetDirty(wi);
+        }
         // the rest on the freed garlic / bay-leaf spots, spread out
         Put(BuildAdoboPrepScene.Model("Assets/Models/Meat Raw.glb", 0.14f), "Pork", Farthest(), true, false);
         Put(SinigangProps.Kangkong(), "Kangkong", Farthest(), true, false);

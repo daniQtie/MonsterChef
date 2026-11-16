@@ -64,10 +64,16 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       2026-11-16 (2): NAAYOS - totoong kaldero (procedural; ang CookingPot.fbx pala ay ang PAN ng Adobo) sa
       harap-kaliwang burner, sandok humahalo SA LOOB ng kaldero, tinago ang kusang-umiikot na bakal na ladle,
       maliit at mababasang stir text. Tests PASS (Sinigang + Adobo).
-      KULANG pa: (a) ang madilim na "Pot" hover-label background ay pahilis na tumatawid sa kaldero habang
-      naghahalo - 17.png (minor); (c) itim na sleeve shards sa ibabang sulok habang
-      naghihiwa - 10-15.png; (d) maliit na gulay bahagyang natatakpan pa rin ng kamay - 11/13.png;
-      (e) minor: patis/sachet/kangkong grip (07-09.png), mukhang plato ang mangkok (19.png).
+      2026-11-16 (loop run11, 7615e1a): NAAYOS (a) hover label tago habang may hawak na tool, (c) balikat ibinababa
+      habang naghihiwa (wala nang itim na shards), (e-mangkok) totoong malalim na mangkok, + reticle hindi na
+      malaking puting kuwadrado. Tests PASS (Sinigang + Adobo), QA review tapos.
+      KULANG pa: (d) maliit na gulay bahagyang natatakpan pa rin ng dalawang kamay - HandPose/11.png, 13.png, 14.png;
+      (f) water pitcher: naka-Handle grip na (patayo, hindi na binabalot ng daliri) PERO sabi ng QA tumatama pa
+      ang kamao sa katawan ng pitsel at hindi kita ang hawakan sa kamao - HandPose/05.png (kanang ibaba). Susunod:
+      i-offset ang grip point palabas sa handleAxis (mga 3-4 cm) o i-pose sa Hand Pose Editor;
+      (g) minor: kangkong/sachet placeholder grip - HandPose/07-08.png;
+      (h) test-only: sa dulo ng PlaythroughTest hawak pa ang kutsilyo at putol sa itaas ang result card -
+      PlaythroughTest_Sinigang/21.png (pareho sa Adobo PlaythroughTest/16.png - test camera/scenario, hindi S5).
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
       HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
 - [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
@@ -78,6 +84,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
 
 ## Log (pinakabago sa itaas)
+- 2026-11-16 21:29-22:15 (loop run11) — S5: 4 fix (hover label, sleeve shards, mangkok, reticle), commit 7615e1a. Sinigang PASS + Adobo PASS (via Editor/MCP pagkatapos ng bagong §2 rule; unang bahagi ay CLI pa). QA (Sonnet) nakahanap ng natitirang isyu → S5 KULANG (d,f,g,h). Huminto: malapit sa 90 min. Usage: weekly 52→56%, 5-hour 2→27%. Ulat: `TestReports/Nightly/2026-11-16-run11.md`.
 - 2026-11-16 02:23 (loop run10) — 90 min. S5 Hand Pose Report sa SinigangScene TUMAKBO (19 shots), 5 isyu nakalista (S5 KULANG). Root cause ng natitigil na Play: naka-minimize ang Unity window. MCP nag-hang sa dulo (baka naka-Play pa ang Unity). Usage: weekly 33→39%, 5-hour 75→36% (reset). Ulat: `TestReports/Nightly/2026-11-16-run10.md`.
 - 2026-11-16 00:46 (loop run9) — Na-merge ang main (db06115). Huminto: MCP revoked sa 2nd call (Refresh), 2 retry pumalya. Walang milestone. Tingnan `TestReports/Nightly/2026-11-16-run9.md`. Usage: weekly 31→32%, 5-hour 66→69%.
 - 2026-11-16 00:37 (loop run8) — S0 minarkahang [x] (ayon sa NIGHTLY_LOOP §7). S5: HandPoseReportRunner Sinigang-aware (compile OK). Huminto: MCP "Connection revoked" pagkatapos ng recompile, 2 retry pumalya. Tingnan `TestReports/Nightly/2026-11-16.md`. Usage: weekly 30→31%, 5-hour 58→60%.
