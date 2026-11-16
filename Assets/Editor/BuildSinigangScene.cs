@@ -137,10 +137,20 @@ public static class BuildSinigangScene
         if (panVis) Object.DestroyImmediate(panVis.gameObject);
         foreach (var c in pan.GetComponents<Component>())
             if (c is IngredientInteractable || c is Collider) Object.DestroyImmediate(c);
-        var pot = BuildAdoboPrepScene.Model("Assets/Models/CookingPot.fbx", 0.30f);
-        if (pot == null) throw new System.Exception("Walang CookingPot.fbx");
+        // NOTE: Models/CookingPot.fbx is the Adobo frying pan (same "Cube.003" mesh) — use the procedural kaldero.
+        var pot = SinigangProps.Kaldero();
         pot.name = "Kaldero";
-        PlaceAt(pot, new Vector3(pb.center.x, pb.min.y, pb.center.z));
+        // On the FRONT-LEFT burner (the pan's bounds centre includes its long handle, so a pot there hung off
+        // the left edge of the stove). Burner grid ~30% / 70% of the GasStove1 footprint.
+        Vector3 potAt = new Vector3(pb.center.x, pb.min.y, pb.center.z);
+        var stove = GameObject.Find("GasStove1");
+        var stoveR = stove ? stove.GetComponent<Renderer>() : null;
+        if (stoveR != null)
+        {
+            Bounds sb = stoveR.bounds;
+            potAt = new Vector3(sb.min.x + sb.size.x * 0.30f, pb.min.y, sb.min.z + sb.size.z * 0.28f);
+        }
+        PlaceAt(pot, potAt);
         pot.transform.SetParent(pan.transform, true);
         pot.transform.SetAsFirstSibling();   // AddAdoboInPot sizes itself from the Pan's FIRST child renderer
         var potBounds = BuildAdoboPrepScene.WorldBounds(pot);
@@ -159,7 +169,24 @@ public static class BuildSinigangScene
         var stirCenter = GameObject.Find("StirCenter");
         if (stirCenter) stirCenter.transform.position = potTop;
         var stirPov = BuildAdoboPrepScene.Root("StirPovAnchor");
-        if (stirPov) stirPov.transform.position += shift;
+        // + extra: the stir hand sits ~0.25 m right / 0.08 m nearer than the anchor-relative pan point, so
+        // move the stir camera left/forward until the sandok lands INSIDE the kaldero (measured on the report shots).
+        if (stirPov) stirPov.transform.position += shift + new Vector3(-0.25f, 0f, 0.08f);
+
+        // S5/S6 - the stir guide ("CLICK to START stirring") was huge, tilted and ran off the screen: small,
+        // just behind the pot and turned to face the stir camera.
+        var stirSt = Object.FindFirstObjectByType<StirStation>(FindObjectsInactive.Include);
+        if (stirSt != null && stirSt.guideLabel != null && stirPov != null)
+        {
+            var gl = stirSt.guideLabel;
+            Vector3 camP = stirPov.transform.position;
+            Vector3 away = potTop - camP; away.y = 0f; away.Normalize();
+            gl.transform.position = potTop + away * 0.24f + Vector3.up * 0.20f;
+            gl.transform.rotation = Quaternion.LookRotation(gl.transform.position - camP, Vector3.up);
+            gl.fontSize = 48; gl.characterSize = 0.0055f;
+            gl.anchor = TextAnchor.MiddleCenter; gl.alignment = TextAlignment.Center;
+            EditorUtility.SetDirty(gl); EditorUtility.SetDirty(gl.transform);
+        }
 
         // ── 5. Pot contents → sinigang colours ──
         var oldInPot = GameObject.Find("AdoboInPot");
@@ -186,6 +213,11 @@ public static class BuildSinigangScene
         { scl.smallChopBack = 0.30f; scl.smallChopUp = 0.52f; scl.smallChopSide = 0.06f; EditorUtility.SetDirty(scl); }
         foreach (var fpa in Object.FindObjectsByType<FirstPersonArms>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         { fpa.knifeCutTowardTip = 0.07f; EditorUtility.SetDirty(fpa); }
+
+        // S5 - the auto-orbiting steel ladle (LadleStirrer visual) stirred the pot by itself next to the sandok
+        // in the player's hand (Niel rejected self-stirring before) -> hide its renderers in this scene.
+        var ladleRig = GameObject.Find("StirLadleRig");
+        if (ladleRig) foreach (var r in ladleRig.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; EditorUtility.SetDirty(r); }
 
         // ── 6. Serve-to-hand: plated adobo → sinigang bowl ──
         var serve = Object.FindFirstObjectByType<AdoboServeToHand>(FindObjectsInactive.Include);

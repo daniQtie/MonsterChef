@@ -61,9 +61,11 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       2026-11-16 (supervised, Niel): NAAYOS (9d36470, c5aa333) - planar slices sa onion/tomato/radish, radish split
       (berdeng dahon, 200k->6k tris), kahoy na board, CHOP label sa ilalim ng SCORE, serve-to-hand bowl (Sinigang),
       serve hinihintay na walang hawak, dish hindi na lumulutang. Sinigang + Adobo PlaythroughTest PASS.
-      KULANG (QA review 2026-11-16): (a) STIR: maliit/mali ang pwesto ng kaldero, humahalo ang sandok sa tabi nito,
-      may lumulutang na madilim na plane - TestReports/HandPose/17.png; (b) STIR text "CLICK to START stirring"
-      malaki, nakatagilid, naputol sa kanan (S6) - 16-18.png; (c) itim na sleeve shards sa ibabang sulok habang
+      2026-11-16 (2): NAAYOS - totoong kaldero (procedural; ang CookingPot.fbx pala ay ang PAN ng Adobo) sa
+      harap-kaliwang burner, sandok humahalo SA LOOB ng kaldero, tinago ang kusang-umiikot na bakal na ladle,
+      maliit at mababasang stir text. Tests PASS (Sinigang + Adobo).
+      KULANG pa: (a) ang madilim na "Pot" hover-label background ay pahilis na tumatawid sa kaldero habang
+      naghahalo - 17.png (minor); (c) itim na sleeve shards sa ibabang sulok habang
       naghihiwa - 10-15.png; (d) maliit na gulay bahagyang natatakpan pa rin ng kamay - 11/13.png;
       (e) minor: patis/sachet/kangkong grip (07-09.png), mukhang plato ang mangkok (19.png).
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,

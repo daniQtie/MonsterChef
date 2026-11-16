@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 
@@ -111,6 +112,68 @@ public static class SinigangProps
         P(PrimitiveType.Cylinder, "WaterTop", g.transform, new Vector3(0, 0.07f, 0), new Vector3(0.10f, 0.002f, 0.10f), Vector3.zero, water);
         P(PrimitiveType.Cube, "Handle", g.transform, new Vector3(-0.066f, 0.01f, 0), new Vector3(0.016f, 0.12f, 0.022f), Vector3.zero, jug);
         P(PrimitiveType.Cube, "Spout", g.transform, new Vector3(0.058f, 0.08f, 0), new Vector3(0.03f, 0.012f, 0.03f), new Vector3(0, 0, -20f), jug);
+        return g;
+    }
+
+    /// Kaldero (stock pot) — the project has no pot model (Models/CookingPot.fbx is really the Adobo FRYING PAN,
+    /// mesh "Cube.003"). Procedural: a lathed open-top pot with wall thickness + bottom (inside visible from above),
+    /// a rolled rim and two side loop handles. Ø 26 cm × 15 cm. Body is the FIRST child renderer (AddAdoboInPot
+    /// sizes the soup from it). Mesh saved to Assets/Models/Generated/Sinigang/Kaldero_Body.asset.
+    public static GameObject Kaldero()
+    {
+        const float R = 0.13f, H = 0.15f, T = 0.006f;
+        var steel = M("KalderoSteel", new Color(0.70f, 0.71f, 0.73f), 0.85f, 0.62f);
+        var dark = M("KalderoHandle", new Color(0.12f, 0.12f, 0.12f), 0f, 0.35f);
+
+        string path = "Assets/Models/Generated/Sinigang/Kaldero_Body.asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh == null)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Models/Generated")) AssetDatabase.CreateFolder("Assets/Models", "Generated");
+            if (!AssetDatabase.IsValidFolder("Assets/Models/Generated/Sinigang")) AssetDatabase.CreateFolder("Assets/Models/Generated", "Sinigang");
+            // profile (radius, height) from the outside bottom centre, around the rim, down to the inside bottom centre
+            var prof = new[] {
+                new Vector2(0f, 0f), new Vector2(R - 0.01f, 0f), new Vector2(R, 0.01f), new Vector2(R, H),
+                new Vector2(R + 0.004f, H + 0.004f), new Vector2(R - T, H + 0.004f), new Vector2(R - T, H),
+                new Vector2(R - T, T + 0.01f), new Vector2(R - T - 0.01f, T), new Vector2(0f, T) };
+            const int N = 48;
+            var v = new List<Vector3>(); var tris = new List<int>();
+            // duplicate vertices per profile segment → crisp edges between bottom / wall / rim
+            for (int s = 0; s < prof.Length - 1; s++)
+            {
+                int b0 = v.Count;
+                for (int i = 0; i <= N; i++)
+                {
+                    float a = i / (float)N * Mathf.PI * 2f, c = Mathf.Cos(a), sn = Mathf.Sin(a);
+                    v.Add(new Vector3(prof[s].x * c, prof[s].y, prof[s].x * sn));
+                    v.Add(new Vector3(prof[s + 1].x * c, prof[s + 1].y, prof[s + 1].x * sn));
+                }
+                for (int i = 0; i < N; i++)
+                {
+                    int a0 = b0 + i * 2, a1 = a0 + 1, n0 = a0 + 2, n1 = a0 + 3;
+                    tris.AddRange(new[] { a0, n0, a1, a1, n0, n1 });
+                }
+            }
+            // double-sided (separate vertex copy with reversed winding) → correct from any side, no winding guesswork
+            int vc = v.Count, tc = tris.Count;
+            for (int i = 0; i < vc; i++) v.Add(v[i]);
+            for (int i = 0; i < tc; i += 3) { tris.Add(tris[i] + vc); tris.Add(tris[i + 2] + vc); tris.Add(tris[i + 1] + vc); }
+            mesh = new Mesh { name = "Kaldero_Body" };
+            mesh.SetVertices(v); mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+        }
+
+        var g = new GameObject("KalderoVis");
+        var body = new GameObject("Body"); body.transform.SetParent(g.transform, false);
+        body.AddComponent<MeshFilter>().sharedMesh = mesh;
+        body.AddComponent<MeshRenderer>().sharedMaterial = steel;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            P(PrimitiveType.Cube, "HandleL" + side, g.transform, new Vector3(side * (R + 0.022f), H - 0.022f, 0f), new Vector3(0.012f, 0.012f, 0.07f), Vector3.zero, dark);
+            P(PrimitiveType.Cube, "HandleA" + side, g.transform, new Vector3(side * (R + 0.011f), H - 0.022f, 0.031f), new Vector3(0.024f, 0.012f, 0.010f), Vector3.zero, dark);
+            P(PrimitiveType.Cube, "HandleB" + side, g.transform, new Vector3(side * (R + 0.011f), H - 0.022f, -0.031f), new Vector3(0.024f, 0.012f, 0.010f), Vector3.zero, dark);
+        }
         return g;
     }
 
