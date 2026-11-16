@@ -177,60 +177,101 @@ public static class SinigangProps
         return g;
     }
 
-    /// Sinigang na nasa mangkok (served dish) — a copy of the scene's deep plate + broth, pork,
-    /// radish slices, tomato wedges and kangkong leaves. `plateSource` = an existing plate object.
+    /// Revolves a (radius, height) profile around Y → double-sided mesh asset (created once, then reused).
+    static Mesh LatheAsset(Vector2[] prof, int N, string meshName, string path)
+    {
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh != null) return mesh;
+        if (!AssetDatabase.IsValidFolder("Assets/Models/Generated")) AssetDatabase.CreateFolder("Assets/Models", "Generated");
+        if (!AssetDatabase.IsValidFolder("Assets/Models/Generated/Sinigang")) AssetDatabase.CreateFolder("Assets/Models/Generated", "Sinigang");
+        var v = new List<Vector3>(); var tris = new List<int>();
+        for (int s = 0; s < prof.Length - 1; s++)
+        {
+            int b0 = v.Count;
+            for (int i = 0; i <= N; i++)
+            {
+                float a = i / (float)N * Mathf.PI * 2f, c = Mathf.Cos(a), sn = Mathf.Sin(a);
+                v.Add(new Vector3(prof[s].x * c, prof[s].y, prof[s].x * sn));
+                v.Add(new Vector3(prof[s + 1].x * c, prof[s + 1].y, prof[s + 1].x * sn));
+            }
+            for (int i = 0; i < N; i++)
+            {
+                int a0 = b0 + i * 2, a1 = a0 + 1, n0 = a0 + 2, n1 = a0 + 3;
+                tris.AddRange(new[] { a0, n0, a1, a1, n0, n1 });
+            }
+        }
+        int vc = v.Count, tc = tris.Count;
+        for (int i = 0; i < vc; i++) v.Add(v[i]);
+        for (int i = 0; i < tc; i += 3) { tris.Add(tris[i] + vc); tris.Add(tris[i + 2] + vc); tris.Add(tris[i + 1] + vc); }
+        mesh = new Mesh { name = meshName };
+        mesh.SetVertices(v); mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        AssetDatabase.CreateAsset(mesh, path);
+        return mesh;
+    }
+
+    /// Sinigang na nasa mangkok (served dish) — a real DEEP ceramic bowl (procedural lathe, ~16 cm wide,
+    /// 7.5 cm tall; the old version was a copy of the flat deep_porcelain_plate and read as a plate)
+    /// with broth, pork, radish slices, tomato wedges and kangkong leaves. `plateSource` is ignored now
+    /// (kept for the call signature).
     public static GameObject SinigangBowl(GameObject plateSource)
     {
-        GameObject g;
-        if (plateSource != null)
-        {
-            g = Object.Instantiate(plateSource);
-            foreach (var mb in g.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(mb);
-            foreach (var c in g.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
-            BuildAdoboPrepScene.FitMax(g, 0.22f);
-        }
-        else
-        {
-            g = new GameObject("Bowl");
-            P(PrimitiveType.Cylinder, "Bowl", g.transform, Vector3.zero, new Vector3(0.20f, 0.03f, 0.20f), Vector3.zero, M("BowlWhite", new Color(0.95f, 0.95f, 0.93f), 0f, 0.8f));
-        }
-        g.name = "SinigangBowlVis";
-        var b = BuildAdoboPrepScene.WorldBounds(g);
-        float r = Mathf.Min(b.size.x, b.size.z) * 0.36f;
-        Vector3 top = new Vector3(b.center.x, b.max.y - 0.012f, b.center.z);
+        // (radius, height): foot ring → outer belly → rim → inner wall → inner bottom
+        var prof = new[] {
+            new Vector2(0f, 0.004f), new Vector2(0.034f, 0.004f), new Vector2(0.036f, 0f), new Vector2(0.042f, 0f),
+            new Vector2(0.044f, 0.008f), new Vector2(0.058f, 0.018f), new Vector2(0.068f, 0.030f),
+            new Vector2(0.075f, 0.045f), new Vector2(0.079f, 0.060f), new Vector2(0.081f, 0.073f),
+            new Vector2(0.078f, 0.076f), new Vector2(0.075f, 0.072f), new Vector2(0.073f, 0.058f),
+            new Vector2(0.068f, 0.043f), new Vector2(0.058f, 0.028f), new Vector2(0.042f, 0.017f),
+            new Vector2(0.022f, 0.012f), new Vector2(0f, 0.011f) };
+        var mesh = LatheAsset(prof, 48, "Mangkok_Body", "Assets/Models/Generated/Sinigang/Mangkok_Body.asset");
+
+        var g = new GameObject("SinigangBowlVis");
+        var body = new GameObject("Bowl"); body.transform.SetParent(g.transform, false);
+        body.AddComponent<MeshFilter>().sharedMesh = mesh;
+        body.AddComponent<MeshRenderer>().sharedMaterial = M("BowlCeramic", new Color(0.96f, 0.95f, 0.92f), 0f, 0.85f);
+        // thin blue band under the rim (classic Filipino mangkok) — a lathe RING just outside the wall
+        // (a solid cylinder here covered the broth with a blue disc)
+        var bandMesh = LatheAsset(new[] { new Vector2(0.0797f, 0.057f), new Vector2(0.0812f, 0.0605f), new Vector2(0.0818f, 0.065f) },
+                                  48, "Mangkok_Band", "Assets/Models/Generated/Sinigang/Mangkok_Band.asset");
+        var band = new GameObject("RimBand"); band.transform.SetParent(g.transform, false);
+        band.AddComponent<MeshFilter>().sharedMesh = bandMesh;
+        band.AddComponent<MeshRenderer>().sharedMaterial = M("BowlBand", new Color(0.18f, 0.35f, 0.70f), 0f, 0.8f);
+
+        const float brothY = 0.058f, r = 0.066f;   // inner radius at the broth height ≈ 0.073
+        Vector3 top = new Vector3(0f, brothY, 0f);
         var broth = M("SinigangBroth", new Color(0.72f, 0.55f, 0.28f), 0f, 0.92f);
         var pork = M("PorkCooked", new Color(0.86f, 0.74f, 0.64f), 0f, 0.35f);
         var radish = M("RadishSlice", new Color(0.96f, 0.95f, 0.90f), 0f, 0.4f);
         var tomato = M("Tomato", new Color(0.80f, 0.12f, 0.08f), 0f, 0.75f);
         var leaf = M("KangkongLeaf", new Color(0.16f, 0.45f, 0.14f), 0f, 0.35f);
 
-        void Add(PrimitiveType t, string n, Vector3 off, Vector3 s, Vector3 e, Material m)
+        void Add(PrimitiveType t, string n, Vector3 off, Vector3 sc, Vector3 e, Material m)
         {
-            var p = P(t, n, null, Vector3.zero, s, e, m);
-            p.transform.position = top + off;
-            p.transform.SetParent(g.transform, true);
+            var p = P(t, n, g.transform, top + off, sc, e, m);
+            var col = p.GetComponent<Collider>(); if (col != null) Object.DestroyImmediate(col);
         }
-        Add(PrimitiveType.Cylinder, "Broth", new Vector3(0, -0.004f, 0), new Vector3(r * 2f, 0.003f, r * 2f), Vector3.zero, broth);
+        Add(PrimitiveType.Cylinder, "Broth", Vector3.zero, new Vector3(r * 2.2f, 0.002f, r * 2.2f), Vector3.zero, broth);
         var rng = new System.Random(11);
         for (int i = 0; i < 6; i++)
         {
             float a = i * 60f * Mathf.Deg2Rad, d = r * 0.55f;
-            Add(PrimitiveType.Cube, "Pork" + i, new Vector3(Mathf.Cos(a) * d, 0.004f, Mathf.Sin(a) * d), new Vector3(0.03f, 0.018f, 0.025f), new Vector3(0, (float)rng.NextDouble() * 90f, 0), pork);
+            Add(PrimitiveType.Cube, "Pork" + i, new Vector3(Mathf.Cos(a) * d, 0.004f, Mathf.Sin(a) * d), new Vector3(0.026f, 0.016f, 0.022f), new Vector3(0, (float)rng.NextDouble() * 90f, 0), pork);
         }
         for (int i = 0; i < 4; i++)
         {
             float a = (i * 90f + 30f) * Mathf.Deg2Rad, d = r * 0.25f;
-            Add(PrimitiveType.Cylinder, "Radish" + i, new Vector3(Mathf.Cos(a) * d, 0.002f, Mathf.Sin(a) * d), new Vector3(0.03f, 0.003f, 0.03f), new Vector3(8f, 0, 0), radish);
+            Add(PrimitiveType.Cylinder, "Radish" + i, new Vector3(Mathf.Cos(a) * d, 0.002f, Mathf.Sin(a) * d), new Vector3(0.026f, 0.003f, 0.026f), new Vector3(8f, 0, 0), radish);
         }
         for (int i = 0; i < 3; i++)
         {
             float a = (i * 120f + 75f) * Mathf.Deg2Rad, d = r * 0.7f;
-            Add(PrimitiveType.Sphere, "Tomato" + i, new Vector3(Mathf.Cos(a) * d, 0.004f, Mathf.Sin(a) * d), new Vector3(0.025f, 0.012f, 0.018f), Vector3.zero, tomato);
+            Add(PrimitiveType.Sphere, "Tomato" + i, new Vector3(Mathf.Cos(a) * d, 0.004f, Mathf.Sin(a) * d), new Vector3(0.022f, 0.011f, 0.016f), Vector3.zero, tomato);
         }
         for (int i = 0; i < 5; i++)
         {
             float a = (i * 72f + 10f) * Mathf.Deg2Rad, d = r * 0.45f;
-            Add(PrimitiveType.Sphere, "Leaf" + i, new Vector3(Mathf.Cos(a) * d, 0.006f, Mathf.Sin(a) * d), new Vector3(0.045f, 0.003f, 0.018f), new Vector3(0, i * 40f, 0), leaf);
+            Add(PrimitiveType.Sphere, "Leaf" + i, new Vector3(Mathf.Cos(a) * d, 0.006f, Mathf.Sin(a) * d), new Vector3(0.040f, 0.003f, 0.016f), new Vector3(0, i * 40f, 0), leaf);
         }
         return g;
     }

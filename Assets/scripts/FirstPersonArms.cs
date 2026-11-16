@@ -52,6 +52,12 @@ public class FirstPersonArms : MonoBehaviour
     public bool supportWhileChopping = true;
     [Tooltip("ON = left hand steadies the pan (support pose) while the sandok is held.")]
     public bool supportWhileStirring = true;
+    [Tooltip("ON = hide the short sleeves while the knife is held. The chop close-up POV leans over the board so the sleeve rims sit at the camera near-plane and show up as black shards in the bottom corners.")]
+    public bool hideSleevesWhileChopping = false;   // hiding them exposed the open upper-arm skin end — the shoulder drop below is the fix
+    readonly List<Renderer> sleeves = new List<Renderer>();
+    [Tooltip("While the knife is held, move the shoulders this far DOWN / BACK (m, yaw frame) so the upper arm leaves the pitched-down chop close-up view (otherwise its open end shows in the bottom corners).")]
+    public float chopShoulderDrop = 0.10f, chopShoulderBack = 0.08f;
+    float chopShoulderW;
 
     [Tooltip("Shoulders follow only the head's yaw (not pitch) — keeps the arms natural when looking down into the pan / at the board.")]
     public bool uprightShoulders = true;
@@ -155,6 +161,17 @@ public class FirstPersonArms : MonoBehaviour
         spoon = FindFirstObjectByType<SpoonGrabbable>();
         right = BuildArm("Right");
         left = BuildArm("Left");
+        foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            if (r.name.EndsWith("_Shirt")) sleeves.Add(r);
+    }
+
+    void UpdateSleeves()
+    {
+        bool knifeHeld = grab != null && grab.HoldingKnife;
+        chopShoulderW = Mathf.MoveTowards(chopShoulderW, knifeHeld ? 1f : 0f, Time.deltaTime * 4f);
+        bool hide = hideSleevesWhileChopping && knifeHeld;
+        for (int i = 0; i < sleeves.Count; i++)
+            if (sleeves[i] != null && sleeves[i].enabled == hide) sleeves[i].enabled = !hide;
     }
 
     Transform Bone(string n)
@@ -280,6 +297,7 @@ public class FirstPersonArms : MonoBehaviour
     void LateUpdate()
     {
         if (cameraRig == null) return;
+        UpdateSleeves();
         ComputeBodyFrames();
 
         // RIGHT: follow the VRHand target exactly (wrist at its origin, old-hand frame).
@@ -429,6 +447,11 @@ public class FirstPersonArms : MonoBehaviour
             Quaternion yaw = Quaternion.LookRotation(f.normalized, Vector3.up);
             Vector3 local = isRight ? rightShoulder : leftShoulder;
             shoulder = cameraRig.position + yaw * local;
+            if (chopShoulderW > 0f)
+            {
+                float w = Mathf.SmoothStep(0f, 1f, chopShoulderW);
+                shoulder += yaw * new Vector3(0f, -chopShoulderDrop, -chopShoulderBack) * w;
+            }
         }
         if (washWeight <= 0f) return shoulder;
         Vector3 F = cameraRig.forward; F.y = 0f;

@@ -35,8 +35,11 @@ public class Reticle : MonoBehaviour
     // Reused per-frame scratch buffer for EventSystem.RaycastAll
     static readonly List<RaycastResult> s_uiHits = new List<RaycastResult>();
 
+    Vector3 baseScale;
+
     void Awake()
     {
+        baseScale = transform.localScale;
         if (headCamera == null) headCamera = Camera.main;
         if (ring != null) ring.fillAmount = 0f;
     }
@@ -66,6 +69,9 @@ public class Reticle : MonoBehaviour
         transform.position = headCamera.transform.position
             + headCamera.transform.forward * dotDistance;
         transform.rotation = headCamera.transform.rotation;
+        // Keep the same on-screen size at any distance: the dot used to keep its 1.5 m world size when
+        // it moved in to a close surface (0.3 m) → a big white square in the middle of the view.
+        transform.localScale = baseScale * (dotDistance / Mathf.Max(0.01f, reticleDistance));
 
         bool hovering = false;
         Transform hitTarget = null;

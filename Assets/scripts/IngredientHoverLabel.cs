@@ -37,7 +37,8 @@ public class IngredientHoverLabel : MonoBehaviour
     TextMeshProUGUI text;
     Transform followTarget;
     Camera cam;
-    Vector3 targetTopOffset;    // captured on Show so it doesn't jitter each frame
+    GrabSystem grab;
+    Vector3 targetTopOffset;   // captured on Show so it doesn't jitter each frame
 
     void Awake()
     {
@@ -115,6 +116,14 @@ public class IngredientHoverLabel : MonoBehaviour
     {
         if (canvas == null || !canvas.gameObject.activeSelf || followTarget == null) return;
         if (cam == null) cam = Camera.main;
+
+        // While a tool (sandok/knife) is held the camera is POV-locked over the pot/board and
+        // the gaze label only gets in the way (the "Pot" card's dark backing used to cut
+        // diagonally across the kaldero while stirring). Hide it without losing the target.
+        if (grab == null) grab = FindFirstObjectByType<GrabSystem>();
+        bool toolHeld = grab != null && (grab.HoldingSpoon || grab.HoldingKnife);
+        if (canvas.enabled == toolHeld) canvas.enabled = !toolHeld;
+        if (toolHeld) return;
 
         Vector3 pos = followTarget.position + targetTopOffset + Vector3.up * verticalOffset;
         rect.position = pos;

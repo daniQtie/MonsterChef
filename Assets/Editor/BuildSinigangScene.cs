@@ -210,7 +210,7 @@ public static class BuildSinigangScene
         // S5 - onion/tomato are ~8 cm: lean more top-down + a bit left, and cut with the front of the
         // blade, so the knife hand doesn't hide the food (Adobo keeps its tuned values).
         foreach (var scl in Object.FindObjectsByType<StirCameraLock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        { scl.smallChopBack = 0.30f; scl.smallChopUp = 0.52f; scl.smallChopSide = 0.06f; EditorUtility.SetDirty(scl); }
+        { scl.smallChopBack = 0.28f; scl.smallChopUp = 0.55f; scl.smallChopSide = 0.10f; EditorUtility.SetDirty(scl); }
         foreach (var fpa in Object.FindObjectsByType<FirstPersonArms>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         { fpa.knifeCutTowardTip = 0.07f; EditorUtility.SetDirty(fpa); }
 
@@ -237,7 +237,7 @@ public static class BuildSinigangScene
         bowl.SetActive(false);
         serve.platedAdobo = bowl;
         serve.serveRecipe = "Sinigang";
-        // the plate copy keeps the source plate's lying-flat rotation (its toppings were placed for it)
+        // the procedural mangkok is built upright (identity) — set it down the same way
         serve.placedWorldEuler = bowl.transform.eulerAngles;
         EditorUtility.SetDirty(serve);
 
