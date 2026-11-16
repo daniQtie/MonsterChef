@@ -94,7 +94,10 @@ public class AdoboServeToHand : MonoBehaviour
         if (!holding)
         {
             // Auto-trigger when the cook timer advances the recipe into the Serve step.
-            if (rm.RecipeName == serveRecipe && rm.IsServeStep) GiveToHand();
+            // Wait for an EMPTY hand: in Sinigang the Stir step comes right before Serve, so the
+            // sandok is still held — the GRAB that puts it down used to set the dish down too.
+            bool handFree = grab == null || (!grab.HoldingSpoon && !grab.HoldingKnife && grab.HeldIngredient == null);
+            if (rm.RecipeName == serveRecipe && rm.IsServeStep && handFree) GiveToHand();
             return;
         }
 
@@ -190,8 +193,13 @@ public class AdoboServeToHand : MonoBehaviour
         // Look-to-place: raycast where the player is aiming; set the dish on that surface.
         Vector3 placePos;
         var ray = new Ray(headCamera.transform.position, headCamera.transform.forward);
-        if (Physics.Raycast(ray, out RaycastHit hit, placeRayDistance, ~0, QueryTriggerInteraction.Ignore)
-            && !IsSelf(hit.collider))
+        // Nearest hit that is NOT the player's own rig/held stuff (a single Raycast stopped on a
+        // collider under the camera rig and fell back to "keep the hand height" -> floating dish).
+        bool found = false; RaycastHit hit = default;
+        var hits = Physics.RaycastAll(ray, placeRayDistance, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var h in hits) if (!IsSelf(h.collider) && !h.collider.transform.IsChildOf(platedAdobo.transform)) { hit = h; found = true; break; }
+        if (found)
         {
             placePos = hit.point;
         }

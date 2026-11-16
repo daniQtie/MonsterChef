@@ -77,6 +77,8 @@ public class StirCameraLock : MonoBehaviour
     public float chopBack = 0.38f, chopUp = 0.45f;          // chicken / big items
     public float smallChopBack = 0.40f, smallChopUp = 0.47f; // garlic / small items (mild zoom — closer made the knife hand fill the view)
     public float smallItemSize = 0.12f;
+    [Tooltip("Small items only: move the close-up camera this far to the LEFT (m) so the knife hand doesn't hide the food. 0 = straight behind (Adobo).")]
+    public float smallChopSide = 0f;
     CuttingStation cutting;
     Vector3 chopPosSm; Quaternion chopRotSm; bool chopSmInit;
 
@@ -103,6 +105,7 @@ public class StirCameraLock : MonoBehaviour
         if (dir.sqrMagnitude < 1e-4f) dir = c - pos; dir.y = 0f;
         dir.Normalize();
         Vector3 p = c - dir * (small ? smallChopBack : chopBack) + Vector3.up * (small ? smallChopUp : chopUp);
+        if (small && smallChopSide != 0f) p -= Vector3.Cross(Vector3.up, dir) * smallChopSide;
         Quaternion q = Quaternion.LookRotation((c - Vector3.up * 0.02f) - p, Vector3.up);
         chopPosSm = p; chopRotSm = q; chopSmInit = true;
         pos = p; rot = q;

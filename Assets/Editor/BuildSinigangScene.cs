@@ -101,7 +101,7 @@ public static class BuildSinigangScene
         }
 
         // fixed swaps (same role): whole chicken → radish (cut, big), soy → patis (pour), vinegar → water
-        var radish = Put(RadishVisual(0.30f), "Radish", First("Chicken"), true, true);
+        var radish = Put(RadishVisual(0.40f), "Radish", First("Chicken"), true, true);
         Put(SinigangProps.Patis(), "Patis", First("SoySauce"), false, false);
         Put(SinigangProps.WaterPitcher(), "Water", First("Vinegar"), true, false);
         // the rest on the freed garlic / bay-leaf spots, spread out
@@ -124,8 +124,8 @@ public static class BuildSinigangScene
         var cs = Object.FindFirstObjectByType<CuttingStation>();
         if (cs != null && cs.counterLabel != null)
         {
-            cs.counterLabel.characterSize = 0.008f;
-            cs.counterLabel.transform.position += new Vector3(0f, -0.12f, 0.18f);   // lower + behind the board
+            cs.counterLabel.characterSize = 0.0065f;
+            cs.counterLabel.transform.position += new Vector3(0f, -0.21f, 0.10f);   // just above the far edge of the board, clear of the SCORE pill
             EditorUtility.SetDirty(cs.counterLabel);
         }
 
@@ -180,6 +180,13 @@ public static class BuildSinigangScene
             }
         }
 
+        // S5 - onion/tomato are ~8 cm: lean more top-down + a bit left, and cut with the front of the
+        // blade, so the knife hand doesn't hide the food (Adobo keeps its tuned values).
+        foreach (var scl in Object.FindObjectsByType<StirCameraLock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        { scl.smallChopBack = 0.30f; scl.smallChopUp = 0.52f; scl.smallChopSide = 0.06f; EditorUtility.SetDirty(scl); }
+        foreach (var fpa in Object.FindObjectsByType<FirstPersonArms>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        { fpa.knifeCutTowardTip = 0.07f; EditorUtility.SetDirty(fpa); }
+
         // ── 6. Serve-to-hand: plated adobo → sinigang bowl ──
         var serve = Object.FindFirstObjectByType<AdoboServeToHand>(FindObjectsInactive.Include);
         if (serve == null) throw new System.Exception("Walang AdoboServeToHand sa kinopyang scene");
@@ -194,13 +201,12 @@ public static class BuildSinigangScene
             bowl.transform.SetParent(serve.platedAdobo.transform.parent, true);
             Object.DestroyImmediate(serve.platedAdobo);
         }
-        bowl.transform.rotation = Quaternion.identity;
         foreach (var c in bowl.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
         bowl.SetActive(false);
         serve.platedAdobo = bowl;
         serve.serveRecipe = "Sinigang";
-        serve.heldLocalEuler = Vector3.zero;     // the adobo FBX lay on its edge (-90 X); the bowl is upright
-        serve.placedWorldEuler = Vector3.zero;
+        // the plate copy keeps the source plate's lying-flat rotation (its toppings were placed for it)
+        serve.placedWorldEuler = bowl.transform.eulerAngles;
         EditorUtility.SetDirty(serve);
 
         EditorSceneManager.MarkSceneDirty(scene);

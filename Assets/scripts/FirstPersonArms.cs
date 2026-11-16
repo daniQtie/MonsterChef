@@ -563,6 +563,8 @@ public class FirstPersonArms : MonoBehaviour
     [Tooltip("While chopping, move the knife hand so the blade sits right above where the next slice happens.")]
     public bool knifeOverCutLine = true;
     public float knifeHover = 0.07f;
+    [Tooltip("Slide the knife back toward the handle by this much (m) so the food is cut by the front part of the blade and the hand sits further from it. 0 = blade centre on the cut (Adobo).")]
+    public float knifeCutTowardTip = 0f;
     float knifeLineW; Vector3 knifeLineOffset;
     Vector3 bladeLocal; bool bladeCaptured;
 
@@ -596,7 +598,7 @@ public class FirstPersonArms : MonoBehaviour
                     restWorld = BodyRot(rightTarget.parent.rotation * rightHandController.RestLocalRotation);
                 Quaternion swing = rightTarget.rotation * Quaternion.Inverse(restWorld);
                 knifeLineRot = swing * q;
-                want = p + Vector3.up * knifeHover - q * Vector3.Scale(bladeLocal, rightTarget.lossyScale);
+                want = p + Vector3.up * knifeHover - q * Vector3.Scale(bladeLocal, rightTarget.lossyScale) - bladeW * knifeCutTowardTip;
                 active = true;
             }
         }
