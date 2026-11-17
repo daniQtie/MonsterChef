@@ -65,14 +65,27 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       nasa palad pa (07); medyo natatakpan pa ang labanos habang hinihiwa (14-15).
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
       HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
+      2026-11-17 run12: `UIParityCheck` (menu Sinigang → UI Parity Check) = PASS (59 props, 0 diff, 0 rule violation).
+      Inayos din: result card sumusunod sa tingin (36.5° → 8.7° mula sa gitna; Adobo rin), readable na ang
+      "Bring the Onion" / "Kunin ang SANDOK" (`ReadableWorldText`). Sinigang + Adobo PlaythroughTest PASS. Commit b26eb0a.
+      KULANG (QA review): (a) safety pop-up tumatakip sa hinihiwa habang may hawak na kutsilyo (shared sa Adobo →
+      tanong kay Niel sa ibaba); (b) nakalapag na mangkok/plato nasa harap ng ibabang bahagi ng result card (low);
+      (c) S5-polish na nakita ulit: kanang kamay halos wala sa frame habang hinihiwa ang labanos (05.png), laman ng
+      kaldero mukhang itlog (17.png). Hindi pa naulit ang QA review pagkatapos ng fix.
 - [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
       DONE: prep test (lahat ng 12 item sa mesa → GOOD JOB; distractor → MALI) PASS.
 - [ ] S8. Final: Adobo + Sinigang tests PASS, CLAUDE.md na-update, buod para kay Niel.
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
+- 2026-11-17 (S6): Habang naghihiwa (hawak ang kutsilyo), tinatakpan ng safety pop-up ("INGAT SA KUTSILYO",
+  "TAMA! MALINIS NA ANG KAMAY") ang pagkain sa board ng ~4 s — pareho sa Adobo. Alin ang gusto mo: (1) itaas/paliitin
+  ang pop-up habang may hawak na tool, (2) ipakita ang pop-up BAGO pumasok sa chop close-up (hal. pagka-grab ng kutsilyo,
+  hintayin munang mawala bago mag-close-up), o (3) iwan na lang (4 s lang naman)? Tingnan
+  `TestReports/UIParity/sinigang_shots/01.png`.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-17 20:00-20:55 (loop run12) — S6: UIParityCheck PASS + result card fix + readable hints, commit b26eb0a. Sinigang PASS + Adobo PASS (3 Sinigang runs, 2 Adobo). QA (Sonnet) 17 findings → 3 inayos, ilan hindi kumpirmado, natitira = KULANG (S6 `[ ]`). Huminto: weekly usage 83% (malapit sa 85% "huwag magsimula" threshold — desisyon ko para hindi maubos ang weekly ni Niel). Usage: weekly 82→83%, 5-hour 46→54%. Ulat: `TestReports/Nightly/2026-11-17.md`.
 - 2026-11-16 21:29-22:15 (loop run11) — S5: 4 fix (hover label, sleeve shards, mangkok, reticle), commit 7615e1a. Sinigang PASS + Adobo PASS (via Editor/MCP pagkatapos ng bagong §2 rule; unang bahagi ay CLI pa). QA (Sonnet) nakahanap ng natitirang isyu → S5 KULANG (d,f,g,h). Huminto: malapit sa 90 min. Usage: weekly 52→56%, 5-hour 2→27%. Ulat: `TestReports/Nightly/2026-11-16-run11.md`.
 - 2026-11-16 02:23 (loop run10) — 90 min. S5 Hand Pose Report sa SinigangScene TUMAKBO (19 shots), 5 isyu nakalista (S5 KULANG). Root cause ng natitigil na Play: naka-minimize ang Unity window. MCP nag-hang sa dulo (baka naka-Play pa ang Unity). Usage: weekly 33→39%, 5-hour 75→36% (reset). Ulat: `TestReports/Nightly/2026-11-16-run10.md`.
 - 2026-11-16 00:46 (loop run9) — Na-merge ang main (db06115). Huminto: MCP revoked sa 2nd call (Refresh), 2 retry pumalya. Walang milestone. Tingnan `TestReports/Nightly/2026-11-16-run9.md`. Usage: weekly 31→32%, 5-hour 66→69%.
