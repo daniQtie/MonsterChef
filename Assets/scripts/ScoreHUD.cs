@@ -21,6 +21,8 @@ public class ScoreHUD : MonoBehaviour
     public TextMeshProUGUI resultTitle;
     public TextMeshProUGUI resultBody;
     public string menuScene = "MainMenu";
+    [Tooltip("Result card pitch range (deg, + = below eye level). The card follows the gaze inside this range.")]
+    public float resultMinPitch = -10f, resultMaxPitch = 30f;
 
     static readonly Color Gold = new Color(1f, 0.83f, 0.35f);
     static readonly Color Red  = new Color(1f, 0.35f, 0.30f);
@@ -93,8 +95,13 @@ public class ScoreHUD : MonoBehaviour
             Vector3 fwd = cam.transform.forward; fwd.y = 0f;
             if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
             fwd.Normalize();
-            resultCard.transform.SetPositionAndRotation(cam.transform.position + fwd * 1.3f + Vector3.down * 0.05f,
-                                                        Quaternion.LookRotation(fwd));
+            // S6 - follow the gaze PITCH (clamped): after setting the dish down the player looks ~35° down,
+            // and an eye-level card sat 36° above the view centre (title + score cut off at the top).
+            float pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg,
+                                      resultMinPitch, resultMaxPitch);   // + = looking down
+            Vector3 dir = Quaternion.AngleAxis(pitch, Vector3.Cross(Vector3.up, fwd)) * fwd;
+            resultCard.transform.SetPositionAndRotation(cam.transform.position + dir * 1.3f,
+                                                        Quaternion.LookRotation(dir, Vector3.up));
             var c = resultCard.GetComponent<Canvas>();
             if (c != null) c.worldCamera = cam;
         }

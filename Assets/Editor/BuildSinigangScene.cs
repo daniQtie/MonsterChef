@@ -143,6 +143,8 @@ public static class BuildSinigangScene
             cs.counterLabel.characterSize = 0.0065f;
             cs.counterLabel.transform.position += new Vector3(0f, -0.21f, 0.10f);   // just above the far edge of the board, clear of the SCORE pill
             EditorUtility.SetDirty(cs.counterLabel);
+            // S6 - readable from the standing spot too (was a few px tall: "Bring the Onion to the board")
+            if (!cs.counterLabel.GetComponent<ReadableWorldText>()) cs.counterLabel.gameObject.AddComponent<ReadableWorldText>();
         }
 
         // ── 4. Frying pan → cooking pot (kaldero) ──
@@ -202,6 +204,8 @@ public static class BuildSinigangScene
             gl.fontSize = 48; gl.characterSize = 0.0055f;
             gl.anchor = TextAnchor.MiddleCenter; gl.alignment = TextAlignment.Center;
             EditorUtility.SetDirty(gl); EditorUtility.SetDirty(gl.transform);
+            // S6 - "Kunin ang SANDOK" was unreadable from across the kitchen: grow with distance
+            if (!gl.GetComponent<ReadableWorldText>()) gl.gameObject.AddComponent<ReadableWorldText>();
         }
 
         // ── 5. Pot contents → sinigang colours ──
