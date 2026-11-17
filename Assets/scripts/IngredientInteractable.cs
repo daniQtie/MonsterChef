@@ -37,6 +37,8 @@ public class IngredientInteractable : MonoBehaviour, IGazeInteractable
     [HideInInspector] public Vector3 handlePoint;
     [Tooltip("Unit direction from the grip point toward the handle END (rotation frame).")]
     [HideInInspector] public Vector3 handleAxis;
+    [Tooltip("Handle is a VERTICAL bar (pitcher/mug): thumb-up fist around it, body out past the fingers. Off = horizontal pan handle.")]
+    public bool handleVertical;
     public Vector3 heldLocalPos = new Vector3(0.0133f, -0.0011f, -0.0338f);
     public Vector3 heldLocalEuler = new Vector3(1.279f, 15.170f, 359.575f);
 

@@ -344,8 +344,9 @@ public class FirstPersonArms : MonoBehaviour
             knifeW = Mathf.MoveTowards(knifeW, hasKnife ? 1f : 0f, step);
             spoonW = Mathf.MoveTowards(spoonW, hasSpoon ? 1f : 0f, step);
             trayW = Mathf.MoveTowards(trayW, kind == IngredientInteractable.HandGrip.Tray ? 1f : 0f, step);
-            handleW = Mathf.MoveTowards(handleW, kind == IngredientInteractable.HandGrip.Handle ? 1f : 0f, step);
-            wrapW = Mathf.MoveTowards(wrapW, kind == IngredientInteractable.HandGrip.Wrap ? 1f : 0f, step);
+            bool vHandle = kind == IngredientInteractable.HandGrip.Handle && ing != null && ing.handleVertical;
+            handleW = Mathf.MoveTowards(handleW, kind == IngredientInteractable.HandGrip.Handle && !vHandle ? 1f : 0f, step);
+            wrapW = Mathf.MoveTowards(wrapW, kind == IngredientInteractable.HandGrip.Wrap || vHandle ? 1f : 0f, step);
             fitW = Mathf.MoveTowards(fitW, held != null ? 1f : 0f, step);
             if (held != null) fitCurl = GripCurl(kind, dims);
 
@@ -492,6 +493,10 @@ public class FirstPersonArms : MonoBehaviour
     [Header("Left hand on the pan handle / on the ingredient being cut")]
     public bool leftHoldsPanWhileStirring = true;
     public bool leftHoldsIngredientWhileCutting = true;
+    [Tooltip("Small food (garlic/onion): how far LEFT of it the left palm rests, in palm lengths (0.45 = fingertips on it).")]
+    public float smallHoldGap = 0.45f;
+    [Tooltip("Small food: pull the left hand back toward the player by this many palm lengths.")]
+    public float smallHoldBack = 0f;
     [Range(0f, 1f)] public float leftHandleCurl = 0.8f;
     [Range(0f, 1f)] public float leftClawCurl = 0.55f;
     float leftWorldW, leftWorldCurl;
@@ -557,7 +562,7 @@ public class FirstPersonArms : MonoBehaviour
             float big = Mathf.Max(b.extents.x, b.extents.z);
             bool small = big < 0.06f;
             Vector3 palm = small
-                ? new Vector3(b.center.x, b.max.y + 0.01f, b.center.z) + leftDir * (big + pl * 0.45f)
+                ? new Vector3(b.center.x, b.max.y + 0.01f, b.center.z) + leftDir * (big + pl * smallHoldGap) - f * (pl * smallHoldBack)
                 : new Vector3(b.center.x, b.max.y + 0.012f, b.center.z) + leftDir * (big * 0.6f) - f * (Mathf.Min(b.extents.x, b.extents.z) * 0.3f);
             // Never let the hand drift onto/over the cut line (the knife moves left every chop and
             // used to reach the hand → crossed arms from chop 3): keep the palm a safe gap on the
@@ -761,6 +766,18 @@ public class FirstPersonArms : MonoBehaviour
             rot = MapAxes(uS, N, uL, S);
             // a bit toward the fingers and lifted above the thumb (it stands ~4 cm off the palm)
             C = wrist + F * (pl * 0.75f) + N * (dims[c] * 0.5f + pl * trayLift);
+        }
+        else if (kind == IngredientInteractable.HandGrip.Handle && ing != null && ing.handleVertical)
+        {
+            // Pitcher / mug: thumb-up fist around the vertical bar, the body sticks out PAST the fingers
+            // (along the palm-inside normal), kept upright.
+            Vector3 body = -ing.handleAxis.normalized;                    // handle -> body (object space)
+            Vector3 upL = Vector3.ProjectOnPlane(Quaternion.Inverse(restRot) * Vector3.up, body);
+            Vector3 bodyW = Vector3.ProjectOnPlane(N, Vector3.up);
+            if (bodyW.sqrMagnitude < 1e-4f) bodyW = Vector3.ProjectOnPlane(F, Vector3.up);
+            rot = MapAxes(upL, Vector3.up, body, bodyW.normalized);
+            C = wrist + F * (pl * 0.55f) + N * (pl * 0.22f);
+            anchor = ing.handlePoint;
         }
         else if (kind == IngredientInteractable.HandGrip.Handle && ing != null)
         {

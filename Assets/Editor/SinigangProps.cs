@@ -110,7 +110,10 @@ public static class SinigangProps
         var water = M("Water", new Color(0.30f, 0.58f, 0.85f), 0f, 0.95f);
         P(PrimitiveType.Cylinder, "Jug", g.transform, Vector3.zero, new Vector3(0.11f, 0.09f, 0.11f), Vector3.zero, jug);
         P(PrimitiveType.Cylinder, "WaterTop", g.transform, new Vector3(0, 0.07f, 0), new Vector3(0.10f, 0.002f, 0.10f), Vector3.zero, water);
-        P(PrimitiveType.Cube, "Handle", g.transform, new Vector3(-0.066f, 0.01f, 0), new Vector3(0.016f, 0.12f, 0.022f), Vector3.zero, jug);
+        // loop handle: vertical bar 2.5 cm off the jug + top/bottom arms (room for the fingers)
+        P(PrimitiveType.Cube, "Handle", g.transform, new Vector3(-0.085f, 0.005f, 0), new Vector3(0.012f, 0.10f, 0.02f), Vector3.zero, jug);
+        P(PrimitiveType.Cube, "HandleTop", g.transform, new Vector3(-0.07f, 0.05f, 0), new Vector3(0.034f, 0.012f, 0.02f), Vector3.zero, jug);
+        P(PrimitiveType.Cube, "HandleBot", g.transform, new Vector3(-0.07f, -0.04f, 0), new Vector3(0.034f, 0.012f, 0.02f), Vector3.zero, jug);
         P(PrimitiveType.Cube, "Spout", g.transform, new Vector3(0.058f, 0.08f, 0), new Vector3(0.03f, 0.012f, 0.03f), new Vector3(0, 0, -20f), jug);
         return g;
     }

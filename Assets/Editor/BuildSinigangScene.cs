@@ -117,11 +117,12 @@ public static class BuildSinigangScene
             Vector3 outW = wHandle.position - jugCentre; outW.y = 0f;
             wi.handleAxis = (Quaternion.Inverse(wt.rotation) * outW).normalized;   // body -> handle end
             wi.handGrip = IngredientInteractable.HandGrip.Handle;
+            wi.handleVertical = true;   // thumb-up fist around the vertical bar (was the pan's horizontal knife fist)
             EditorUtility.SetDirty(wi);
         }
         // the rest on the freed garlic / bay-leaf spots, spread out
         Put(BuildAdoboPrepScene.Model("Assets/Models/Meat Raw.glb", 0.14f), "Pork", Farthest(), true, false);
-        Put(SinigangProps.Kangkong(), "Kangkong", Farthest(), true, false);
+        Put(SinigangProps.Kangkong(), "Kangkong", Farthest(), true, false);   // (Wrap grip tried 2026-11-17: bunch slid to the wrist, fingers open -> worse; keep Auto/Tray)
         Put(BuildAdoboPrepScene.Sachet(), "SinigangMix", Farthest(), true, false);
         var onion = Put(SinigangProps.Onion(), "Onion", Farthest(), true, true);
         var tomato = Put(SinigangProps.Tomato(), "Tomato", Farthest(), true, true);
@@ -227,7 +228,7 @@ public static class BuildSinigangScene
         foreach (var scl in Object.FindObjectsByType<StirCameraLock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         { scl.smallChopBack = 0.28f; scl.smallChopUp = 0.55f; scl.smallChopSide = 0.10f; EditorUtility.SetDirty(scl); }
         foreach (var fpa in Object.FindObjectsByType<FirstPersonArms>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        { fpa.knifeCutTowardTip = 0.07f; EditorUtility.SetDirty(fpa); }
+        { fpa.knifeCutTowardTip = 0.10f; fpa.smallHoldGap = 0.85f; fpa.smallHoldBack = 0.25f; EditorUtility.SetDirty(fpa); }
 
         // S5 - the auto-orbiting steel ladle (LadleStirrer visual) stirred the pot by itself next to the sandok
         // in the player's hand (Niel rejected self-stirring before) -> hide its renderers in this scene.
