@@ -101,6 +101,7 @@ public class HandPoseEditorWindow : EditorWindow
             EditorGUILayout.Space();
             if (GUILayout.Button("Play AdoboScene", GUILayout.Height(30))) PlayScene("Assets/Scenes/AdoboScene.unity");
             if (GUILayout.Button("Play AdoboPrepScene", GUILayout.Height(30))) PlayScene("Assets/Scenes/AdoboPrepScene.unity");
+            if (GUILayout.Button("Play SinigangScene", GUILayout.Height(30))) PlayScene("Assets/Scenes/SinigangScene.unity");
             ListEntries();
             EditorGUILayout.EndScrollView();
             return;
