@@ -665,9 +665,14 @@ public class FirstPersonArms : MonoBehaviour
     {
         bool has = false; Vector3 mn = Vector3.zero, mx = Vector3.zero;
         Quaternion inv = Quaternion.Inverse(t.rotation);
+        // Cut-able food (radish with its big leaves, onion with its tip): grip the WHOLE body mesh only,
+        // the leaves/stem made the item float ~10 cm above the palm.
+        var si = t.GetComponent<SlicedIngredient>();
+        Renderer only = si != null && si.wholeRenderer != null && si.wholeRenderer.enabled ? si.wholeRenderer : null;
         foreach (var mf in t.GetComponentsInChildren<MeshFilter>(false))
         {
             if (mf.sharedMesh == null) continue;
+            if (only != null && mf.gameObject != only.gameObject) continue;
             var r = mf.GetComponent<Renderer>(); if (r == null || !r.enabled) continue;
             var b = mf.sharedMesh.bounds; var m = mf.transform.localToWorldMatrix;
             for (int i = 0; i < 8; i++)

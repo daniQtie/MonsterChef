@@ -56,24 +56,13 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       nag-cause ng extra full-screen render pass (performance) + sumobrang liwanag (puting-puti ang SinigangScene).
       Fixed sa `FixModelImportCameras.cs` (40 models, importCameras+importLights OFF) — dapat patakbuhin din ito
       sa future na i-import na model.
-- [ ] S5. Kamay: held poses / grips ng mga bagong item, walang kakaibang galaw (pag-ikot, pagtagos, paglutang, crossed arms).
-      DONE: Hand Pose Report sa SinigangScene, bawat isyu may screenshot link at naayos o nakalista.
-      2026-11-16 (supervised, Niel): NAAYOS (9d36470, c5aa333) - planar slices sa onion/tomato/radish, radish split
-      (berdeng dahon, 200k->6k tris), kahoy na board, CHOP label sa ilalim ng SCORE, serve-to-hand bowl (Sinigang),
-      serve hinihintay na walang hawak, dish hindi na lumulutang. Sinigang + Adobo PlaythroughTest PASS.
-      2026-11-16 (2): NAAYOS - totoong kaldero (procedural; ang CookingPot.fbx pala ay ang PAN ng Adobo) sa
-      harap-kaliwang burner, sandok humahalo SA LOOB ng kaldero, tinago ang kusang-umiikot na bakal na ladle,
-      maliit at mababasang stir text. Tests PASS (Sinigang + Adobo).
-      2026-11-16 (loop run11, 7615e1a): NAAYOS (a) hover label tago habang may hawak na tool, (c) balikat ibinababa
-      habang naghihiwa (wala nang itim na shards), (e-mangkok) totoong malalim na mangkok, + reticle hindi na
-      malaking puting kuwadrado. Tests PASS (Sinigang + Adobo), QA review tapos.
-      KULANG pa: (d) maliit na gulay bahagyang natatakpan pa rin ng dalawang kamay - HandPose/11.png, 13.png, 14.png;
-      (f) water pitcher: naka-Handle grip na (patayo, hindi na binabalot ng daliri) PERO sabi ng QA tumatama pa
-      ang kamao sa katawan ng pitsel at hindi kita ang hawakan sa kamao - HandPose/05.png (kanang ibaba). Susunod:
-      i-offset ang grip point palabas sa handleAxis (mga 3-4 cm) o i-pose sa Hand Pose Editor;
-      (g) minor: kangkong/sachet placeholder grip - HandPose/07-08.png;
-      (h) test-only: sa dulo ng PlaythroughTest hawak pa ang kutsilyo at putol sa itaas ang result card -
-      PlaythroughTest_Sinigang/21.png (pareho sa Adobo PlaythroughTest/16.png - test camera/scenario, hindi S5).
+- [x] S5. Kamay: held poses / grips ng mga bagong item, walang kakaibang galaw (pag-ikot, pagtagos, paglutang, crossed arms).
+      DONE 2026-11-17 (supervised, Niel): planar slices onion/tomato/radish, radish split (berdeng dahon), kahoy na board,
+      totoong kaldero + sandok sa loob, serve-to-hand mangkok, pitsel naka-vertical-handle grip, maliit na gulay kita
+      habang hinihiwa, grip bounds = katawan lang (radish hindi na lumulutang), manual poses ni Niel (Knife thumb,
+      Sandok, Kangkong, Radish, SinigangMix). Commits 9d36470..6325f3b + ito. Sinigang + Adobo PlaythroughTest PASS.
+      POLISH (hindi blocker, para sa huli): daliri ng pitsel hindi pa nakasara sa hawakan (HandPose 05); kangkong
+      nasa palad pa (07); medyo natatakpan pa ang labanos habang hinihiwa (14-15).
 - [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
       HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
 - [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
