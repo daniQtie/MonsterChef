@@ -1,4 +1,4 @@
-heldLocalPos=(-0.0120, 0.0900, 0.2760)
+heldLocalPos=(0.0000, 0.1000, 0.2690)
 heldLocalEuler=(321.978, 120.096, 155.600)
 sizeMultiplier=0.5564353
-grip=0.434
+grip=0.423

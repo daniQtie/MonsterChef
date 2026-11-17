@@ -24,22 +24,22 @@ MonoBehaviour:
     - 0.913
     - 0.821
     - 0.758
-    thumbOppose: 68.7
-    thumbCurlScale: 0.565
+    thumbOppose: 76.8
+    thumbCurlScale: 0.192
     overrideItem: 0
     itemPos: {x: 0, y: 0, z: 0}
     itemEuler: {x: 0, y: 0, z: 0}
   - key: Sandok (tool)
     overrideHand: 1
-    handPos: {x: -0.016, y: -0.118999995, z: 0.039}
-    handEuler: {x: -62, y: 6, z: 2}
+    handPos: {x: -0.019, y: -0.15, z: 0.053000003}
+    handEuler: {x: -62, y: -15, z: 15}
     overrideFingers: 1
     curls:
-    - 0.503
-    - 0.92
-    - 0.883
-    - 1
-    - 0.868
+    - 0.911
+    - 0.702
+    - 0.7835597
+    - 0.7835597
+    - 0.7835597
     thumbOppose: 104.8
     thumbCurlScale: 0.858
     overrideItem: 0
@@ -136,6 +136,54 @@ MonoBehaviour:
     - 0.66212165
     - 0.66212165
     - 0.66212165
+    thumbOppose: 45
+    thumbCurlScale: 0.75
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: Kangkong
+    overrideHand: 1
+    handPos: {x: 0.006, y: -0.029000001, z: -0.065}
+    handEuler: {x: -29, y: -6, z: 18}
+    overrideFingers: 0
+    curls:
+    - 0.8
+    - 0.8
+    - 0.8
+    - 0.8
+    - 0.8
+    thumbOppose: 45
+    thumbCurlScale: 0.75
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: Radish
+    overrideHand: 1
+    handPos: {x: 0.02, y: 0.022, z: 0.022}
+    handEuler: {x: -2, y: 4, z: -57}
+    overrideFingers: 1
+    curls:
+    - 0.5370288
+    - 0.5370288
+    - 0.5370288
+    - 0.5370288
+    - 0.5370288
+    thumbOppose: 45
+    thumbCurlScale: 0.75
+    overrideItem: 0
+    itemPos: {x: 0, y: 0, z: 0}
+    itemEuler: {x: 0, y: 0, z: 0}
+  - key: SinigangMix
+    overrideHand: 0
+    handPos: {x: 0, y: 0, z: 0}
+    handEuler: {x: 0, y: 0, z: 0}
+    overrideFingers: 1
+    curls:
+    - 0.475
+    - 0.749
+    - 0.665
+    - 0.6062
+    - 0.4222
     thumbOppose: 45
     thumbCurlScale: 0.75
     overrideItem: 0
