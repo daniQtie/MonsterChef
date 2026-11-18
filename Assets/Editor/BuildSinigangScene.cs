@@ -104,22 +104,7 @@ public static class BuildSinigangScene
         var radish = Put(RadishVisual(0.40f), "Radish", First("Chicken"), true, true);
         Put(SinigangProps.Patis(), "Patis", First("SoySauce"), false, false);
         var water = Put(SinigangProps.WaterPitcher(), "Water", First("Vinegar"), true, false);
-        // S5 - the 11 cm pitcher was wrapped like a bottle (fingers went through it): hold it by its HANDLE,
-        // like the pan (FirstPersonArms Handle grip keeps it level, handle through the fist).
-        var wHandle = water.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Handle");
-        if (wHandle != null)
-        {
-            var wi = water.GetComponent<IngredientInteractable>();
-            var wt = water.transform;
-            Vector3 jugCentre = wHandle.parent.position;   // WaterPitcherVis root = jug axis
-            wi.hasHandle = true;
-            wi.handlePoint = Quaternion.Inverse(wt.rotation) * (wHandle.position - wt.position);
-            Vector3 outW = wHandle.position - jugCentre; outW.y = 0f;
-            wi.handleAxis = (Quaternion.Inverse(wt.rotation) * outW).normalized;   // body -> handle end
-            wi.handGrip = IngredientInteractable.HandGrip.Handle;
-            wi.handleVertical = true;   // thumb-up fist around the vertical bar (was the pan's horizontal knife fist)
-            EditorUtility.SetDirty(wi);
-        }
+        SetupPitcherHandle(water);   // S5 - held by its handle, not wrapped like a bottle
         // the rest on the freed garlic / bay-leaf spots, spread out
         Put(BuildAdoboPrepScene.Model("Assets/Models/Meat Raw.glb", 0.14f), "Pork", Farthest(), true, false);
         Put(SinigangProps.Kangkong(), "Kangkong", Farthest(), true, false);   // (Wrap grip tried 2026-11-17: bunch slid to the wrist, fingers open -> worse; keep Auto/Tray)
@@ -268,12 +253,32 @@ public static class BuildSinigangScene
         Debug.Log($"[BuildSinigangScene] DONE → {DST}  (radish/patis/water/pork/kangkong/sinigang-mix/onion/tomato placed, pan → pot)");
     }
 
+    /// S5 - the 11 cm pitcher was wrapped like a bottle (fingers went through it): hold it by its HANDLE,
+    /// like the pan (FirstPersonArms Handle grip keeps it level, handle through the fist). Shared with the prep scene.
+    internal static void SetupPitcherHandle(GameObject water)
+    {
+        var wHandle = water.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Handle");
+        if (wHandle != null)
+        {
+            var wi = water.GetComponent<IngredientInteractable>();
+            var wt = water.transform;
+            Vector3 jugCentre = wHandle.parent.position;   // WaterPitcherVis root = jug axis
+            wi.hasHandle = true;
+            wi.handlePoint = Quaternion.Inverse(wt.rotation) * (wHandle.position - wt.position);
+            Vector3 outW = wHandle.position - jugCentre; outW.y = 0f;
+            wi.handleAxis = (Quaternion.Inverse(wt.rotation) * outW).normalized;   // body -> handle end
+            wi.handGrip = IngredientInteractable.HandGrip.Handle;
+            wi.handleVertical = true;   // thumb-up fist around the vertical bar (was the pan's horizontal knife fist)
+            EditorUtility.SetDirty(wi);
+        }
+    }
+
     const string GEN_DIR = "Assets/Models/Generated/Sinigang";
 
     /// Daikonleavs.fbx = ONE mesh: sub-mesh 0 = leaves (200k tris, no textures -> imported white),
     /// sub-mesh 1 = radish body (1.3k tris). Split into two CPU-readable mesh assets so the body can be
     /// planar-cut on its own and the leaves are light (live stream) and green.
-    static GameObject RadishVisual(float maxSize)
+    internal static GameObject RadishVisual(float maxSize)
     {
         var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Daikonleavs.fbx");
         var mf = src ? src.GetComponentInChildren<MeshFilter>(true) : null;

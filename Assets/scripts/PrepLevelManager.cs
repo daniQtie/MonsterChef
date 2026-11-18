@@ -44,6 +44,8 @@ public class PrepLevelManager : MonoBehaviour
     public GameObject completePanel;
     public float completeDelay = 1.2f;
     public string nextScene = "AdoboScene";
+    [Tooltip("Dish name used in the HUD / checklist / MALI messages (e.g. Adobo, Sinigang).")]
+    public string dishName = "Adobo";
 
     [TextArea] public string defaultHint =
         "Kunin sa <b>REF</b>, <b>CABINET</b> at <b>SHELF</b>, ilagay sa <b>MESA</b> (Prep Area).";
@@ -166,7 +168,7 @@ public class PrepLevelManager : MonoBehaviour
 
         if (item == null || !item.required)
         {
-            Feedback($"<color=#FF7A6B>MALI!</color> Hindi ginagamit ang <b>{label}</b> sa Adobo.\nIbinalik ito sa lagayan.", 3.5f);
+            Feedback($"<color=#FF7A6B>MALI!</color> Hindi ginagamit ang <b>{label}</b> sa {dishName}.\nIbinalik ito sa lagayan.", 3.5f);
             return false;
         }
         if (placedNames.Contains(ing.ingredientName))
@@ -268,11 +270,11 @@ public class PrepLevelManager : MonoBehaviour
     {
         int n = placedNames.Count, total = RequiredCount;
         if (hudTitle != null)
-            hudTitle.text = $"IHANDA ANG KAILANGAN SA ADOBO   <color=#FFD45A>{n}/{total}</color>";
+            hudTitle.text = $"IHANDA ANG KAILANGAN SA {dishName.ToUpper()}   <color=#FFD45A>{n}/{total}</color>";
 
         if (checklistText == null) return;
         var sb = new System.Text.StringBuilder();
-        sb.Append("<b>KAILANGAN SA ADOBO</b>  <color=#FFD45A>").Append(n).Append('/').Append(total).Append("</color>\n");
+        sb.Append("<b>KAILANGAN SA ").Append(dishName.ToUpper()).Append("</b>  <color=#FFD45A>").Append(n).Append('/').Append(total).Append("</color>\n");
         foreach (var i in items)
         {
             if (!i.required) continue;

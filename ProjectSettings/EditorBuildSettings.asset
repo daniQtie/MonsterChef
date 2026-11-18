@@ -27,6 +27,9 @@ EditorBuildSettings:
     path: Assets/Scenes/KalderetaScene.unity
     guid: d346d2b994e34724fb064056622e7c32
   - enabled: 1
+    path: Assets/Scenes/SinigangPrepScene.unity
+    guid: 0cf29bf3a24b8504c884f046c2be186e
+  - enabled: 1
     path: Assets/Scenes/SinigangScene.unity
     guid: 891a37c8150df0845b82dd5d9eef8418
   m_configObjects:
