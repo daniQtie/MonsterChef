@@ -74,6 +74,10 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       kaldero mukhang itlog (17.png). Hindi pa naulit ang QA review pagkatapos ng fix.
 - [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
       DONE: prep test (lahat ng 12 item sa mesa → GOOD JOB; distractor → MALI) PASS.
+      2026-11-18 run13 (commit 032a36e, WIP): `BuildSinigangPrepScene.cs` + `PrepTest`/`PrepTestRunner` (TestReports/PrepTest),
+      `PrepLevelManager.dishName`, MainMenu Sinigang → SinigangPrepScene. 1st PrepTest: FAIL 10/12 (Radish→Chili, Kangkong→Pot
+      grab conflicts; distractors 3/3 MALI OK). Layout + test approach inayos sa code pero HINDI pa na-rebuild/na-verify.
+      KULANG: rebuild + PrepTest PASS, checklist board siksik (13 linya, PrepTest/10-11.png), QA review, Adobo+Sinigang PlaythroughTest.
 - [ ] S8. Final: Adobo + Sinigang tests PASS, CLAUDE.md na-update, buod para kay Niel.
 
 ## Mga tanong para kay Niel
@@ -85,6 +89,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
   `TestReports/UIParity/sinigang_shots/01.png`.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-18 20:00-21:15 (loop run13) — S7 WIP, commit 032a36e: SinigangPrepScene builder + bagong PrepTest. PrepTest FAIL 10/12 (2 grab-conflict bug, inayos sa code, hindi pa na-verify). Huminto: nag-hang ang Unity MCP (2× 30-min timeout pagkatapos ng `AssetDatabase.Refresh()` sa RunCommand; huminto ang Editor.log sa script import). Hindi ko kinill si Unity. Adobo test HINDI napatakbo. Usage: weekly 2→3%, 5-hour 2→11%. Ulat: `TestReports/Nightly/2026-11-18.md`.
 - 2026-11-17 20:00-20:55 (loop run12) — S6: UIParityCheck PASS + result card fix + readable hints, commit b26eb0a. Sinigang PASS + Adobo PASS (3 Sinigang runs, 2 Adobo). QA (Sonnet) 17 findings → 3 inayos, ilan hindi kumpirmado, natitira = KULANG (S6 `[ ]`). Huminto: weekly usage 83% (malapit sa 85% "huwag magsimula" threshold — desisyon ko para hindi maubos ang weekly ni Niel). Usage: weekly 82→83%, 5-hour 46→54%. Ulat: `TestReports/Nightly/2026-11-17.md`.
 - 2026-11-16 21:29-22:15 (loop run11) — S5: 4 fix (hover label, sleeve shards, mangkok, reticle), commit 7615e1a. Sinigang PASS + Adobo PASS (via Editor/MCP pagkatapos ng bagong §2 rule; unang bahagi ay CLI pa). QA (Sonnet) nakahanap ng natitirang isyu → S5 KULANG (d,f,g,h). Huminto: malapit sa 90 min. Usage: weekly 52→56%, 5-hour 2→27%. Ulat: `TestReports/Nightly/2026-11-16-run11.md`.
 - 2026-11-16 02:23 (loop run10) — 90 min. S5 Hand Pose Report sa SinigangScene TUMAKBO (19 shots), 5 isyu nakalista (S5 KULANG). Root cause ng natitigil na Play: naka-minimize ang Unity window. MCP nag-hang sa dulo (baka naka-Play pa ang Unity). Usage: weekly 33→39%, 5-hour 75→36% (reset). Ulat: `TestReports/Nightly/2026-11-16-run10.md`.
