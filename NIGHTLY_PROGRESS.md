@@ -63,7 +63,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       Sandok, Kangkong, Radish, SinigangMix). Commits 9d36470..6325f3b + ito. Sinigang + Adobo PlaythroughTest PASS.
       POLISH (hindi blocker, para sa huli): daliri ng pitsel hindi pa nakasara sa hawakan (HandPose 05); kangkong
       nasa palad pa (07); medyo natatakpan pa ang labanos habang hinihiwa (14-15).
-- [ ] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
+- [x] S6. Font/readability: lahat ng HUD, pop-up, label, result card, wall checklist — kapareho ng Adobo (laki, bold,
       HUD_DIST 1.5 m, overlay material). DONE: UI parity check (editor menu) walang pagkakaiba vs AdoboScene.
       2026-11-17 run12: `UIParityCheck` (menu Sinigang → UI Parity Check) = PASS (59 props, 0 diff, 0 rule violation).
       Inayos din: result card sumusunod sa tingin (36.5° → 8.7° mula sa gitna; Adobo rin), readable na ang
@@ -75,6 +75,10 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       2026-11-19 (supervised, Niel): (a) SAGOT ni Niel = "ipakita bago close-up" → DONE commit 0bb185f: StirCameraLock
       hinihintay mawala ang safety pop-up bago mag-chop close-up; bawal din mag-chop habang naghihintay (ChopReady).
       Sinigang + Adobo PlaythroughTest PASS (100/3, 75/1). NATITIRA: (b), (c).
+      DONE 2026-11-19 (commit bf11e25): (b) ang "mangkok sa harap ng result card" + nakatagilid na card = ang GRAB na
+      naglapag ng mangkok ay kumukuha RIN ng kutsilyo → naka-chop POV ang camera. GrabSystem: ang pindot na tumapos sa hold
+      ay hindi na nagga-grab. (c) laman ng kaldero: pork cubes + kamatis + labanos + kangkong (hindi na mukhang itlog);
+      kanang kamay sa labanos: kita na (HandPose 14-15). UI parity 61/0/0 PASS.
 - [x] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
       DONE: prep test (lahat ng 12 item sa mesa → GOOD JOB; distractor → MALI) PASS.
       2026-11-18 run13 (commit 032a36e, WIP): `BuildSinigangPrepScene.cs` + `PrepTest`/`PrepTestRunner` (TestReports/PrepTest),
@@ -85,7 +89,11 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       Adobo PrepTest PASS 9/9. Checklist board 2 column (`PrepLevelManager.checklistText2`, 1300 lapad, 42 bold, walang
       auto-shrink). Bug sa parehong prep: GOOD JOB panel lumulubog sa pader (text lang ang kita) → BG/button naka-UI_Overlay na
       (BuildAdoboPrepScene.BuildCompletePanel). Hindi pa: hiwalay na QA review.
-- [ ] S8. Final: Adobo + Sinigang tests PASS, CLAUDE.md na-update, buod para kay Niel.
+- [x] S8. Final: Adobo + Sinigang tests PASS, CLAUDE.md na-update, buod para kay Niel.
+      DONE 2026-11-19: Sinigang PlaythroughTest PASS (100/3/0, 75/1/3), Adobo PASS (100/3/0, 75/1/3), Sinigang PrepTest 12/12,
+      Adobo PrepTest 9/9, UI Parity 61/0/0. CLAUDE.md: bagong section "Sinigang (Level 1 prep + Level 2 cooking)".
+      Buod: `TestReports/Nightly/2026-11-19-SINIGANG-DONE.md`. SUSUNOD: desisyon ni Niel — i-merge ang nightly/sinigang sa main
+      (hindi ginagawa ng loop), tapos Curry → Kaldereta.
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
@@ -96,6 +104,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
   `TestReports/UIParity/sinigang_shots/01.png`.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-19 09:15-12:10 (supervised, Niel umalis ng 4 oras: "tuloy-tuloy hanggang S8") — S6, S7, S8 TAPOS. Commits 0bb185f (pop-up bago close-up), 9c20c1a (S7 prep + 2-column checklist + GOOD JOB panel), bf11e25 (knife-after-serve + laman ng kaldero), + ito (CLAUDE.md + progress). Lahat ng test PASS. Paalala: kapag naka-lock ang screen, humihinto ang Unity (dito huminto ang test ng ~40 min).
 - 2026-11-18 20:00-21:15 (loop run13) — S7 WIP, commit 032a36e: SinigangPrepScene builder + bagong PrepTest. PrepTest FAIL 10/12 (2 grab-conflict bug, inayos sa code, hindi pa na-verify). Huminto: nag-hang ang Unity MCP (2× 30-min timeout pagkatapos ng `AssetDatabase.Refresh()` sa RunCommand; huminto ang Editor.log sa script import). Hindi ko kinill si Unity. Adobo test HINDI napatakbo. Usage: weekly 2→3%, 5-hour 2→11%. Ulat: `TestReports/Nightly/2026-11-18.md`.
 - 2026-11-17 20:00-20:55 (loop run12) — S6: UIParityCheck PASS + result card fix + readable hints, commit b26eb0a. Sinigang PASS + Adobo PASS (3 Sinigang runs, 2 Adobo). QA (Sonnet) 17 findings → 3 inayos, ilan hindi kumpirmado, natitira = KULANG (S6 `[ ]`). Huminto: weekly usage 83% (malapit sa 85% "huwag magsimula" threshold — desisyon ko para hindi maubos ang weekly ni Niel). Usage: weekly 82→83%, 5-hour 46→54%. Ulat: `TestReports/Nightly/2026-11-17.md`.
 - 2026-11-16 21:29-22:15 (loop run11) — S5: 4 fix (hover label, sleeve shards, mangkok, reticle), commit 7615e1a. Sinigang PASS + Adobo PASS (via Editor/MCP pagkatapos ng bagong §2 rule; unang bahagi ay CLI pa). QA (Sonnet) nakahanap ng natitirang isyu → S5 KULANG (d,f,g,h). Huminto: malapit sa 90 min. Usage: weekly 52→56%, 5-hour 2→27%. Ulat: `TestReports/Nightly/2026-11-16-run11.md`.
