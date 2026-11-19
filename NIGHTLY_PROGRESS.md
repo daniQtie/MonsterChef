@@ -97,6 +97,41 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
+- [BUKAS — 2026-11-19 loop] **Curry recipe proposal (Chicken Curry, Pinoy style).** HINDI ito ibi-build hangga't
+  hindi mo inaaprubahan (NIGHTLY_LOOP §4). Isulat lang ang "OK" o ang babaguhin mo sa ilalim nito.
+  | # | Type | Ingredient | Dami/Oras |
+  |---|------|-----------|-----------|
+  | 1 | Cut | Chicken | x9 (parehong carve + lipad sa plato gaya ng Adobo) |
+  | 2 | Cut | Potato (patatas) | x4 |
+  | 3 | Cut | Carrot | x4 |
+  | 4 | Cut | Onion (sibuyas) | x4 |
+  | 5 | Add | Pan / Kaldero sa kalan | (gisa — gamitin ang Pan ng Adobo?) |
+  | 6 | Add | Garlic | (minced, galing sa board — kasama ba sa Cut? tingnan Q2) |
+  | 7 | Add | Onion | (diced) |
+  | 8 | Add | Chicken | (diced) |
+  | 9 | Measure | Patis | 1 tbsp |
+  | 10 | Add | CurryPowder | |
+  | 11 | Add | CoconutMilk (gata) | |
+  | 12 | Add | Potato | (diced) |
+  | 13 | Add | Carrot | (diced) |
+  | 14 | Cook | — pakulo | 12 s (bantay sa kalan) |
+  | 15 | Add | BellPepper | |
+  | 16 | Stir | — | 3 s |
+  | 17 | Serve | curry sa plato/mangkok (serve-to-hand → ilapag) | |
+  Safety: pareho sa Adobo/Sinigang (hugas-kamay −10, huwag iwan ang kalan −5, patayin ang gas −10) → tests 100/3★/0 at 75/1★/3.
+  Prep level (Level 1), kailangan sa mesa (12): Chicken, Garlic, Onion, Potato, Carrot, CurryPowder, CoconutMilk,
+  BellPepper, Patis, Pan/Kaldero, Sandok, Knife (+ Plate). Distractors: SoySauce, Vinegar, BayLeaves, SinigangMix,
+  Kangkong, Radish, Pork, Beef, TomatoSauce, LiverSpread, Egg.
+  Models: meron na — chicken (AI parts + carve), garlic (mince), potato/carrot (primitive pa lang sa prep), bell pepper
+  (Vegetable Pack), curry powder jar, gata (primitive), onion (Sinigang planar slices). KULANG → placeholder: lutong curry
+  sa plato. Mga tanong:
+  - Q1: 17 steps — masyadong mahaba ba para sa estudyante? Puwedeng tanggalin ang Cut Onion + Add Onion (→ 15).
+  - Q2: Garlic — hihiwain din ba (Cut Garlic x6 gaya ng Adobo), o diretso na lang Add?
+  - Q3: Lutuan — Pan (kawali, gaya ng Adobo) o Kaldero (gaya ng Sinigang)?
+  - Q4: Bell pepper — isasama ba, o tanggalin (mas simple)?
+  - Q5: Paghahatid — plato (gaya ng Adobo) o mangkok?
+  Iminumungkahing milestones pagka-apruba: C1 recipe → C2 placeholders → C3 BuildCurryScene (kopya ng AdoboScene)
+  → C4 serve + cook → C5 kamay/grips → C6 UI parity → C7 CurryPrepScene → C8 final.
 - [SINAGOT 2026-11-19: "Ipakita bago close-up" → tapos, commit 0bb185f] 2026-11-17 (S6): Habang naghihiwa (hawak ang kutsilyo), tinatakpan ng safety pop-up ("INGAT SA KUTSILYO",
   "TAMA! MALINIS NA ANG KAMAY") ang pagkain sa board ng ~4 s — pareho sa Adobo. Alin ang gusto mo: (1) itaas/paliitin
   ang pop-up habang may hawak na tool, (2) ipakita ang pop-up BAGO pumasok sa chop close-up (hal. pagka-grab ng kutsilyo,
@@ -104,6 +139,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
   `TestReports/UIParity/sinigang_shots/01.png`.
 
 ## Log (pinakabago sa itaas)
+- 2026-11-19 21:02-21:10 (loop run14) — Lahat ng Sinigang milestones [x] na; ayon sa §4, Curry recipe proposal lang ang ginawa (nasa "Mga tanong para kay Niel"), walang build. Hindi binuksan ang Unity (walang code change → walang regression na susuriin; huling Adobo PASS = 0a441b6, pareho ang code). Usage: weekly 12→12%, 5-hour 2→~3%. Ulat: `TestReports/Nightly/2026-11-19.md`.
 - 2026-11-19 09:15-12:10 (supervised, Niel umalis ng 4 oras: "tuloy-tuloy hanggang S8") — S6, S7, S8 TAPOS. Commits 0bb185f (pop-up bago close-up), 9c20c1a (S7 prep + 2-column checklist + GOOD JOB panel), bf11e25 (knife-after-serve + laman ng kaldero), + ito (CLAUDE.md + progress). Lahat ng test PASS. Paalala: kapag naka-lock ang screen, humihinto ang Unity (dito huminto ang test ng ~40 min).
 - 2026-11-18 20:00-21:15 (loop run13) — S7 WIP, commit 032a36e: SinigangPrepScene builder + bagong PrepTest. PrepTest FAIL 10/12 (2 grab-conflict bug, inayos sa code, hindi pa na-verify). Huminto: nag-hang ang Unity MCP (2× 30-min timeout pagkatapos ng `AssetDatabase.Refresh()` sa RunCommand; huminto ang Editor.log sa script import). Hindi ko kinill si Unity. Adobo test HINDI napatakbo. Usage: weekly 2→3%, 5-hour 2→11%. Ulat: `TestReports/Nightly/2026-11-18.md`.
 - 2026-11-17 20:00-20:55 (loop run12) — S6: UIParityCheck PASS + result card fix + readable hints, commit b26eb0a. Sinigang PASS + Adobo PASS (3 Sinigang runs, 2 Adobo). QA (Sonnet) 17 findings → 3 inayos, ilan hindi kumpirmado, natitira = KULANG (S6 `[ ]`). Huminto: weekly usage 83% (malapit sa 85% "huwag magsimula" threshold — desisyon ko para hindi maubos ang weekly ni Niel). Usage: weekly 82→83%, 5-hour 46→54%. Ulat: `TestReports/Nightly/2026-11-17.md`.
