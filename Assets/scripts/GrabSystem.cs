@@ -63,6 +63,7 @@ public class GrabSystem : MonoBehaviour
     /// <summary>Set true by AdoboServeToHand while the served dish is in the hand — GrabSystem
     /// stops handling grab/chop input so its buttons don't fight the serve/place flow.</summary>
     [HideInInspector] public bool serveHoldActive;
+    int lastHoldFrame = -10;
 
     /// <summary>Exposes the platform-correct grab-button press so the serve flow can reuse it.</summary>
     public bool GrabButtonPressed() => Pressed(grabKeys) || SimGrab;
@@ -138,7 +139,10 @@ public class GrabSystem : MonoBehaviour
 
         // During the Adobo serve-to-hand beat, AdoboServeToHand owns the grab button
         // (to set the dish down), so GrabSystem must not also react to it here.
-        if (serveHoldActive) { UpdateHint(); return; }
+        if (serveHoldActive) { lastHoldFrame = Time.frameCount; UpdateHint(); return; }
+        // The press that ENDED the hold (dish set down, briefing closed, wash done…) must not also grab
+        // whatever is in the cone — it put the knife in the hand right after serving the sinigang.
+        bool holdJustEnded = Time.frameCount - lastHoldFrame <= 1;
 
         // Context-sensitive action button:
         //   holding knife  + at the board -> chop
@@ -168,7 +172,7 @@ public class GrabSystem : MonoBehaviour
             }
         }
 
-        if (GrabButtonPressed())
+        if (GrabButtonPressed() && !holdJustEnded)
         {
             if (!HoldingAnything) TryGrab();
             else Release();

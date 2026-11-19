@@ -210,6 +210,7 @@ public static class BuildSinigangScene
                 else if (r.name.StartsWith("ChickenChunk")) r.sharedMaterial = pork;
                 else if (r.name.StartsWith("BayLeaf")) r.sharedMaterial = leaf;
             }
+            SinigangPotDressing(inPot, pork, leaf);
         }
 
         // S5 - onion/tomato are ~8 cm: lean more top-down + a bit left, and cut with the front of the
@@ -410,6 +411,53 @@ public static class BuildSinigangScene
         if (list.Any(s => s.path == path)) return;
         list.Add(new EditorBuildSettingsScene(path, true));
         EditorBuildSettings.scenes = list.ToArray();
+    }
+
+    /// <summary>S6 - the adobo pot dressing read as "eggs in broth" (pale ellipsoids). Sinigang look: pinkish
+    /// pork CUBES, tomato wedges, white radish rounds and kangkong leaves floating in the sour broth.</summary>
+    static void SinigangPotDressing(GameObject inPot, Material pork, Material leaf)
+    {
+        foreach (Transform ch in inPot.transform)
+            if (ch.name.StartsWith("Sinigang_")) { Object.DestroyImmediate(ch.gameObject); }
+        Transform surf = null;
+        foreach (var r in inPot.GetComponentsInChildren<Renderer>(true)) if (r.name == "SauceSurface") surf = r.transform;
+        if (surf == null) return;
+        var sb = surf.GetComponent<Renderer>().bounds;
+        Vector3 c = sb.center; float y = sb.max.y; float R = Mathf.Min(sb.extents.x, sb.extents.z);
+
+        var cubeMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        var porkMat = Mat("PorkCooked", new Color(0.78f, 0.55f, 0.45f), 0.30f);
+        int pi = 0;
+        foreach (var r in inPot.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!r.name.StartsWith("ChickenChunk")) continue;
+            r.GetComponent<MeshFilter>().sharedMesh = cubeMesh;      // cubes, not eggs
+            r.transform.localScale = new Vector3(0.034f, 0.024f, 0.030f) * (pi % 2 == 0 ? 1f : 0.85f);
+            r.transform.rotation = Quaternion.Euler(Random.Range(-15f, 15f), 37f * pi, Random.Range(-15f, 15f));
+            r.sharedMaterial = porkMat;
+            pi++;
+        }
+
+        var tomato = Mat("SinigangTomato", new Color(0.80f, 0.16f, 0.10f), 0.55f);
+        var radish = Mat("SinigangRadish", new Color(0.93f, 0.92f, 0.86f), 0.45f);
+        GameObject Bit(string n, PrimitiveType t, Material m, float ang, float rad, Vector3 scale, Vector3 euler)
+        {
+            var g = GameObject.CreatePrimitive(t);
+            Object.DestroyImmediate(g.GetComponent<Collider>());
+            g.name = "Sinigang_" + n;
+            g.transform.SetParent(inPot.transform, true);
+            g.transform.position = new Vector3(c.x + Mathf.Cos(ang) * R * rad, y + 0.002f, c.z + Mathf.Sin(ang) * R * rad);
+            g.transform.rotation = Quaternion.Euler(euler);
+            g.transform.localScale = scale;
+            g.GetComponent<Renderer>().sharedMaterial = m;
+            return g;
+        }
+        for (int i = 0; i < 3; i++)   // tomato wedges
+            Bit("Tomato" + i, PrimitiveType.Sphere, tomato, 0.9f + i * 2.1f, 0.55f, new Vector3(0.030f, 0.014f, 0.018f), new Vector3(0, 70f * i, 0));
+        for (int i = 0; i < 3; i++)   // radish rounds
+            Bit("Radish" + i, PrimitiveType.Cylinder, radish, 2.0f + i * 2.1f, 0.45f, new Vector3(0.030f, 0.003f, 0.030f), new Vector3(8f, 0, -6f));
+        for (int i = 0; i < 4; i++)   // kangkong leaves
+            Bit("Kangkong" + i, PrimitiveType.Cube, leaf, 0.2f + i * 1.6f, 0.70f, new Vector3(0.055f, 0.002f, 0.016f), new Vector3(0, 40f * i + 15f, 0));
     }
 }
 #endif
