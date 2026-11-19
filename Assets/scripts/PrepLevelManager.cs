@@ -39,6 +39,8 @@ public class PrepLevelManager : MonoBehaviour
 
     [Header("UI")]
     public TextMeshProUGUI checklistText;
+    [Tooltip("Optional second column (long lists): required items are split half/half between the two texts.")]
+    public TextMeshProUGUI checklistText2;
     public TextMeshProUGUI hudTitle;
     public TextMeshProUGUI hudFeedback;
     public GameObject completePanel;
@@ -275,14 +277,19 @@ public class PrepLevelManager : MonoBehaviour
         if (checklistText == null) return;
         var sb = new System.Text.StringBuilder();
         sb.Append("<b>KAILANGAN SA ").Append(dishName.ToUpper()).Append("</b>  <color=#FFD45A>").Append(n).Append('/').Append(total).Append("</color>\n");
-        foreach (var i in items)
+        var req = new List<PrepItem>();
+        foreach (var it in items) if (it.required) req.Add(it);
+        int split = checklistText2 != null ? (req.Count + 1) / 2 : req.Count;
+        var sb2 = new System.Text.StringBuilder("\n");   // keeps column 2 aligned under the header line
+        for (int k = 0; k < req.Count; k++)
         {
-            if (!i.required) continue;
+            var i = req[k];
             bool done = placedNames.Contains(i.ingredientName);
-            sb.Append(done ? "<color=#8BE08B>[OK]  <s>" : "<color=#F3E7D3>[  ]  ")
+            (k < split ? sb : sb2).Append(done ? "<color=#8BE08B>[OK]  <s>" : "<color=#F3E7D3>[  ]  ")
               .Append(i.label)
               .Append(done ? "</s></color>\n" : "</color>\n");
         }
         checklistText.text = sb.ToString();
+        if (checklistText2 != null) checklistText2.text = sb2.ToString();
     }
 }

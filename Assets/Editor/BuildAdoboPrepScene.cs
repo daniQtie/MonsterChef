@@ -841,6 +841,10 @@ public static class BuildAdoboPrepScene
 
         At(Txt("Hint", c.transform, "Tumingin sa button nang 2 segundo, o pindutin ang B", 26,
                new Color(0.85f, 0.78f, 0.68f), TextAlignmentOptions.Center, overlay).rectTransform, 0, -270, 900, 40);
+        // The panel spawns 1.5 m in front of the player, often INSIDE the checklist wall when standing at the
+        // prep table → the BG/button got hidden and only the overlay text floated over the board. Overlay images too.
+        var uiOverlay = AddSafetySystem.UIOverlayMaterial();
+        foreach (var img in c.GetComponentsInChildren<Image>(true)) img.material = uiOverlay;
         c.gameObject.SetActive(false);
         return c.gameObject;
     }

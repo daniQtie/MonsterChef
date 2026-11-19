@@ -138,11 +138,27 @@ public static class BuildSinigangPrepScene
         // ── 4. Texts ──
         if (mgr.hudTitle) mgr.hudTitle.text = "IHANDA ANG KAILANGAN SA SINIGANG";
         if (mgr.checklistText)
-        {   // 12 lines + header (Adobo: 9) → let it shrink to fit the board
-            mgr.checklistText.enableAutoSizing = true;
-            mgr.checklistText.fontSizeMin = 30; mgr.checklistText.fontSizeMax = 42;
-            mgr.checklistText.lineSpacing = 2f;
-            EditorUtility.SetDirty(mgr.checklistText);
+        {   // 12 items (Adobo: 9) → TWO columns on a wider board, same 42 bold text as Adobo (no shrinking)
+            var clist = mgr.checklistText;
+            var board = clist.transform.parent as RectTransform;
+            board.sizeDelta = new Vector2(1300, 940);
+            foreach (Transform ch in board)
+            {
+                var r = ch as RectTransform; if (r == null || ch.name == "BG") continue;
+                if (ch.name == "Header" || ch.name == "Footer") r.sizeDelta = new Vector2(1240, r.sizeDelta.y);
+                else if (ch.name == "Line") r.sizeDelta = new Vector2(1200, r.sizeDelta.y);
+            }
+            var old2 = board.Find("Checklist2"); if (old2) Object.DestroyImmediate(old2.gameObject);
+            clist.enableAutoSizing = false; clist.fontSize = 42; clist.lineSpacing = 6f;
+            clist.textWrappingMode = TextWrappingModes.NoWrap;   // header may run over column 2's empty first line
+            var lr = clist.rectTransform;
+            lr.anchoredPosition = new Vector2(-300, lr.anchoredPosition.y); lr.sizeDelta = new Vector2(600, lr.sizeDelta.y);
+            var col2 = Object.Instantiate(clist.gameObject, board).GetComponent<TextMeshProUGUI>();
+            col2.name = "Checklist2"; col2.text = "";
+            col2.rectTransform.anchoredPosition = new Vector2(330, lr.anchoredPosition.y);
+            col2.rectTransform.sizeDelta = new Vector2(560, lr.sizeDelta.y);
+            mgr.checklistText2 = col2;
+            EditorUtility.SetDirty(clist); EditorUtility.SetDirty(col2);
         }
         if (mgr.completePanel)
             foreach (var t in mgr.completePanel.GetComponentsInChildren<TextMeshProUGUI>(true))

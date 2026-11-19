@@ -72,17 +72,24 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       tanong kay Niel sa ibaba); (b) nakalapag na mangkok/plato nasa harap ng ibabang bahagi ng result card (low);
       (c) S5-polish na nakita ulit: kanang kamay halos wala sa frame habang hinihiwa ang labanos (05.png), laman ng
       kaldero mukhang itlog (17.png). Hindi pa naulit ang QA review pagkatapos ng fix.
-- [ ] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
+      2026-11-19 (supervised, Niel): (a) SAGOT ni Niel = "ipakita bago close-up" → DONE commit 0bb185f: StirCameraLock
+      hinihintay mawala ang safety pop-up bago mag-chop close-up; bawal din mag-chop habang naghihintay (ChopReady).
+      Sinigang + Adobo PlaythroughTest PASS (100/3, 75/1). NATITIRA: (b), (c).
+- [x] S7. `SinigangPrepScene` (Level 1) tulad ng AdoboPrepScene + MainMenu Sinigang → Prep → SinigangScene.
       DONE: prep test (lahat ng 12 item sa mesa → GOOD JOB; distractor → MALI) PASS.
       2026-11-18 run13 (commit 032a36e, WIP): `BuildSinigangPrepScene.cs` + `PrepTest`/`PrepTestRunner` (TestReports/PrepTest),
       `PrepLevelManager.dishName`, MainMenu Sinigang → SinigangPrepScene. 1st PrepTest: FAIL 10/12 (Radish→Chili, Kangkong→Pot
       grab conflicts; distractors 3/3 MALI OK). Layout + test approach inayos sa code pero HINDI pa na-rebuild/na-verify.
       KULANG: rebuild + PrepTest PASS, checklist board siksik (13 linya, PrepTest/10-11.png), QA review, Adobo+Sinigang PlaythroughTest.
+      DONE 2026-11-19 (supervised): rebuild → Sinigang PrepTest PASS 12/12 (3/3 distractor MALI, GOOD JOB, NEXT → SinigangScene),
+      Adobo PrepTest PASS 9/9. Checklist board 2 column (`PrepLevelManager.checklistText2`, 1300 lapad, 42 bold, walang
+      auto-shrink). Bug sa parehong prep: GOOD JOB panel lumulubog sa pader (text lang ang kita) → BG/button naka-UI_Overlay na
+      (BuildAdoboPrepScene.BuildCompletePanel). Hindi pa: hiwalay na QA review.
 - [ ] S8. Final: Adobo + Sinigang tests PASS, CLAUDE.md na-update, buod para kay Niel.
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
-- 2026-11-17 (S6): Habang naghihiwa (hawak ang kutsilyo), tinatakpan ng safety pop-up ("INGAT SA KUTSILYO",
+- [SINAGOT 2026-11-19: "Ipakita bago close-up" → tapos, commit 0bb185f] 2026-11-17 (S6): Habang naghihiwa (hawak ang kutsilyo), tinatakpan ng safety pop-up ("INGAT SA KUTSILYO",
   "TAMA! MALINIS NA ANG KAMAY") ang pagkain sa board ng ~4 s — pareho sa Adobo. Alin ang gusto mo: (1) itaas/paliitin
   ang pop-up habang may hawak na tool, (2) ipakita ang pop-up BAGO pumasok sa chop close-up (hal. pagka-grab ng kutsilyo,
   hintayin munang mawala bago mag-close-up), o (3) iwan na lang (4 s lang naman)? Tingnan
