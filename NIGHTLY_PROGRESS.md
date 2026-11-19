@@ -139,7 +139,18 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
   hintayin munang mawala bago mag-close-up), o (3) iwan na lang (4 s lang naman)? Tingnan
   `TestReports/UIParity/sinigang_shots/01.png`.
 
+## Curry milestones (aprubado 2026-11-19)
+- [x] C1 recipe — `RecipeManager.CurrySteps` = 17 steps (commit sa ibaba): Cut Chicken x9 / Garlic x6 / Onion x4 / Potato x4 / Carrot x4 → Add Garlic, Onion, Chicken → Measure Patis 1 tbsp → Add CurryPowder, CoconutMilk, Potato, Carrot → Cook 12 s → Add BellPepper → Stir 3 s → Serve (plato). Ang "Add Pan" ng proposal ay HINDI step: gaya ng Adobo, nakapatong na ang kawali sa kalan (Q3 = Pan lang ang lutuan). HINDI pa na-compile/natest sa Unity (sarado ang Editor noong ginawa) — i-verify sa simula ng susunod na run. Ang lumang CurryScene ay hindi pa tugma (walang knife/board para sa Cut) hanggang C3.
+- [ ] C2 placeholders (Potato/Carrot/Onion cut-able, Patis, CurryPowder, CoconutMilk, BellPepper, lutong curry sa plato)
+- [ ] C3 BuildCurryScene (kopya ng AdoboScene)
+- [ ] C4 serve + cook
+- [ ] C5 kamay/grips
+- [ ] C6 UI parity
+- [ ] C7 CurryPrepScene
+- [ ] C8 final
+
 ## Log (pinakabago sa itaas)
+- 2026-11-20 (supervised, Niel: "Simulan mo na ngayon ang C1") — C1: bagong 17-step CurrySteps sa RecipeManager. Hindi na-compile (sarado ang Unity).
 - 2026-11-19 21:02-21:10 (loop run14) — Lahat ng Sinigang milestones [x] na; ayon sa §4, Curry recipe proposal lang ang ginawa (nasa "Mga tanong para kay Niel"), walang build. Hindi binuksan ang Unity (walang code change → walang regression na susuriin; huling Adobo PASS = 0a441b6, pareho ang code). Usage: weekly 12→12%, 5-hour 2→~3%. Ulat: `TestReports/Nightly/2026-11-19.md`.
 - 2026-11-19 09:15-12:10 (supervised, Niel umalis ng 4 oras: "tuloy-tuloy hanggang S8") — S6, S7, S8 TAPOS. Commits 0bb185f (pop-up bago close-up), 9c20c1a (S7 prep + 2-column checklist + GOOD JOB panel), bf11e25 (knife-after-serve + laman ng kaldero), + ito (CLAUDE.md + progress). Lahat ng test PASS. Paalala: kapag naka-lock ang screen, humihinto ang Unity (dito huminto ang test ng ~40 min).
 - 2026-11-18 20:00-21:15 (loop run13) — S7 WIP, commit 032a36e: SinigangPrepScene builder + bagong PrepTest. PrepTest FAIL 10/12 (2 grab-conflict bug, inayos sa code, hindi pa na-verify). Huminto: nag-hang ang Unity MCP (2× 30-min timeout pagkatapos ng `AssetDatabase.Refresh()` sa RunCommand; huminto ang Editor.log sa script import). Hindi ko kinill si Unity. Adobo test HINDI napatakbo. Usage: weekly 2→3%, 5-hour 2→11%. Ulat: `TestReports/Nightly/2026-11-18.md`.

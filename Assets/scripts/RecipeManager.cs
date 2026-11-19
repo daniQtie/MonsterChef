@@ -75,14 +75,26 @@ public class RecipeManager : MonoBehaviour
         new() { instruction = "Simmer until tender. Serve!",              requiredIngredient = "" }
     };
 
+    // Chicken Curry (Pinoy style) — approved by Niel 2026-11-19 (see NIGHTLY_PROGRESS.md):
+    // onion kept, garlic is cut (mince like Adobo), cooked in the PAN, bell pepper kept, served on a PLATE.
     static readonly RecipeStep[] CurrySteps = {
-        new() { instruction = "Add Chicken to the pot.",                  requiredIngredient = "Chicken" },
-        new() { instruction = "Add Garlic.",                              requiredIngredient = "Garlic" },
+        new() { instruction = "Cut the Chicken: carry it to the board, hold the knife, press CHOP x9.", type = StepType.Cut, requiredIngredient = "Chicken", requiredQuantity = 9 },
+        new() { instruction = "Cut the Garlic: carry it to the board, hold the knife, press CHOP x6.",  type = StepType.Cut, requiredIngredient = "Garlic",  requiredQuantity = 6 },
+        new() { instruction = "Cut the Onion: carry it to the board, hold the knife, press CHOP x4.",   type = StepType.Cut, requiredIngredient = "Onion",   requiredQuantity = 4 },
+        new() { instruction = "Cut the Potato: carry it to the board, hold the knife, press CHOP x4.",  type = StepType.Cut, requiredIngredient = "Potato",  requiredQuantity = 4 },
+        new() { instruction = "Cut the Carrot: carry it to the board, hold the knife, press CHOP x4.",  type = StepType.Cut, requiredIngredient = "Carrot",  requiredQuantity = 4 },
+        new() { instruction = "Saute: add the minced Garlic to the pan.", requiredIngredient = "Garlic" },
+        new() { instruction = "Add the sliced Onion.",                    requiredIngredient = "Onion" },
+        new() { instruction = "Add the Chicken pieces.",                  requiredIngredient = "Chicken" },
+        new() { instruction = "Hold the Patis over the pan. Pour 1 tbsp.", type = StepType.Measure, requiredIngredient = "Patis", requiredQuantity = 1 },
         new() { instruction = "Sprinkle in the Curry Powder.",            requiredIngredient = "CurryPowder" },
-        new() { instruction = "Pour in the Coconut Milk.",                requiredIngredient = "CoconutMilk" },
-        new() { instruction = "Add the Potato.",                          requiredIngredient = "Potato" },
-        new() { instruction = "Add the Carrot.",                          requiredIngredient = "Carrot" },
-        new() { instruction = "Simmer 20 min. Serve hot!",                requiredIngredient = "" }
+        new() { instruction = "Pour in the Coconut Milk (gata).",         requiredIngredient = "CoconutMilk" },
+        new() { instruction = "Add the diced Potato.",                    requiredIngredient = "Potato" },
+        new() { instruction = "Add the diced Carrot.",                    requiredIngredient = "Carrot" },
+        new() { instruction = "Simmer until the chicken is tender (compressed). Wait...", type = StepType.Cook, duration = 12f },
+        new() { instruction = "Add the Bell Pepper.",                     requiredIngredient = "BellPepper" },
+        new() { instruction = "Stir the pan — CLICK to start, CLICK again to stop.", type = StepType.Stir, duration = 3f },
+        new() { instruction = "Curry is done. Serve hot!",                requiredIngredient = "" }
     };
 
     // ── Runtime State ────────────────────────────────────────
