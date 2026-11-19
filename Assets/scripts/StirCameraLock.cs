@@ -27,7 +27,21 @@ public class StirCameraLock : MonoBehaviour
     [Tooltip("Seconds to smoothly blend into / out of the locked POV (0 = instant snap).")]
     public float blendTime = 0.25f;
 
+    [Tooltip("Hold the chop close-up until the safety pop-up has disappeared (it would cover the board).")]
+    public bool waitForSafetyPopup = true;
+
     float blend;   // 0 = free, 1 = fully locked
+    bool chopEngaged;
+    SafetyMonitor safety; bool safetySearched;
+
+    /// <summary>False while the knife is held but the close-up is still waiting for a safety pop-up — chopping waits too.</summary>
+    public bool ChopReady => chopPovAnchor == null || !waitForSafetyPopup || chopEngaged;
+
+    bool SafetyBusy()
+    {
+        if (!safetySearched) { safety = FindFirstObjectByType<SafetyMonitor>(); safetySearched = true; }
+        return safety != null && safety.isActiveAndEnabled && safety.IsPopupShowing;
+    }
     Vector3    freePos;
     Quaternion freeRot;
 
@@ -50,6 +64,16 @@ public class StirCameraLock : MonoBehaviour
               grab.HoldingSpoon                                        ? povAnchor
             : grab.HoldingKnife && chopPovAnchor != null               ? chopPovAnchor
             :                                                            null;
+
+        // Safety pop-ups ("INGAT SA KUTSILYO" ...) appear when the knife is grabbed. Show them in
+        // the normal view and only lean into the chop close-up once they are gone, so the card
+        // never covers the food on the board. Once engaged, later pop-ups don't kick us out.
+        if (!grab.HoldingKnife) chopEngaged = false;
+        else if (anchor == chopPovAnchor && !chopEngaged)
+        {
+            if (waitForSafetyPopup && SafetyBusy()) anchor = null;
+            else chopEngaged = true;
+        }
 
         float target = anchor != null ? 1f : 0f;
         float step = blendTime > 1e-3f ? Time.deltaTime / blendTime : 1f;

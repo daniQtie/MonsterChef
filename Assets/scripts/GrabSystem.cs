@@ -56,6 +56,7 @@ public class GrabSystem : MonoBehaviour
     RecipeManager rm;
 
     public bool HoldingKnife => heldKnife != null;
+    StirCameraLock camLock;
     public bool HoldingSpoon => heldSpoon != null;
     bool HoldingAnything => heldIng != null || heldKnife != null || heldSpoon != null;
 
@@ -144,7 +145,11 @@ public class GrabSystem : MonoBehaviour
         //   holding bottle + at the pot   -> pour (Measure step)
         if (ActionButtonPressed())
         {
-            if (heldKnife != null && cutting != null) cutting.DoChop();
+            if (heldKnife != null && cutting != null)
+            {
+                if (camLock == null) camLock = FindFirstObjectByType<StirCameraLock>();
+                if (camLock == null || camLock.ChopReady) cutting.DoChop();   // wait for the safety pop-up / close-up
+            }
             else if (heldIng != null && rm != null && rm.CurrentStepType == RecipeManager.StepType.Measure
                      && heldIng.IsMeasureTargetNow && InUse(potTransform, potUseRange))
             {

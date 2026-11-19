@@ -205,6 +205,12 @@ public class PlaythroughTestRunner : MonoBehaviour
         yield return GoFace(knife.transform.position, 0.7f);
         GrabSystem.SimulateGrabPress();
         yield return WaitUntil(() => grab.HoldingKnife, 2f, "kunin ang kutsilyo (grab cone)"); if (fail != null) yield break;
+        var camLock = FindFirstObjectByType<StirCameraLock>();
+        if (camLock != null)   // close-up waits for the safety pop-up to disappear (pop-up never covers the board)
+        {
+            yield return Shot(null, "Pop-up muna bago ang chop close-up");
+            yield return WaitUntil(() => camLock.ChopReady, 15f, "mawala ang safety pop-up bago mag-close-up"); if (fail != null) yield break;
+        }
         yield return new WaitForSeconds(0.5f);   // chop POV blend
 
         int need = Mathf.Max(1, rm.CurrentRequiredQuantity);
