@@ -97,7 +97,8 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
-- [BUKAS — 2026-11-19 loop] **Curry recipe proposal (Chicken Curry, Pinoy style).** HINDI ito ibi-build hangga't
+- [SINAGOT 2026-11-19 ni Niel — APRUBADO, simulan ang C1] Mga sagot: Q1 = 17 steps, KASAMA ang sibuyas (Cut + Add Onion); Q2 = HIHIWAIN ang bawang (Cut Garlic x6, mince gaya ng Adobo — idagdag bilang Cut step bago ang Cut Onion → 18 steps na); Q3 = PAN / kawali (gaya ng Adobo); Q4 = KASAMA ang BellPepper; Q5 = ihahain sa PLATO (gaya ng Adobo).
+  Orihinal na proposal: **Curry recipe proposal (Chicken Curry, Pinoy style).** HINDI ito ibi-build hangga't
   hindi mo inaaprubahan (NIGHTLY_LOOP §4). Isulat lang ang "OK" o ang babaguhin mo sa ilalim nito.
   | # | Type | Ingredient | Dami/Oras |
   |---|------|-----------|-----------|
