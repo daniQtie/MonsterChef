@@ -155,6 +155,22 @@ public static class BuildCurryScene
         foreach (var fpa in Object.FindObjectsByType<FirstPersonArms>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         { fpa.knifeCutTowardTip = 0.10f; fpa.smallHoldGap = 0.85f; fpa.smallHoldBack = 0.25f; EditorUtility.SetDirty(fpa); }
 
+        // ── 3b. Minced garlic pushed aside (C6 QA, 2026-11-20) ──
+        // Adobo cuts garlic LAST, so its mince pile may stay on the board. In Curry, onion / potato /
+        // carrot are cut AFTER the garlic, and the ~110 white bits were scattered under them ("parang
+        // basag na salamin"). Same pile + same layout, just moved onto the counter between the board
+        // (right edge x≈-0.71) and the chicken pile (x≈-0.28). Counter top y=1.000 (board top ≈1.013).
+        var garlicPile = new Vector3(-0.50f, 1.007f, 2.56f);
+        foreach (var si in Object.FindObjectsByType<SlicedIngredient>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (si.name.StartsWith("Garlic"))
+            {
+                si.dicedGroupWorldPos = garlicPile;
+                // Tighter heap (Adobo spreads it over the board: 0.58,0.53,1.04) — the loose spread on
+                // the bare counter read as broken glass in the C6 QA review.
+                si.dicedGroupScale = new Vector3(0.36f, 0.53f, 0.62f);
+                EditorUtility.SetDirty(si);
+            }
+
         // ── 4. Pan contents → curry ──
         var inPot = GameObject.Find("AdoboInPot");
         if (inPot) { inPot.name = "CurryInPot"; CurryPotDressing(inPot); }
