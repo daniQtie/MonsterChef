@@ -181,7 +181,7 @@ public static class SinigangProps
     }
 
     /// Revolves a (radius, height) profile around Y → double-sided mesh asset (created once, then reused).
-    static Mesh LatheAsset(Vector2[] prof, int N, string meshName, string path)
+    internal static Mesh LatheAsset(Vector2[] prof, int N, string meshName, string path)
     {
         var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if (mesh != null) return mesh;

@@ -517,14 +517,14 @@ public static class BuildAdoboPrepScene
         return g;
     }
 
-    static GameObject Potato(Material m)
+    internal static GameObject Potato(Material m)
     {
         var g = new GameObject("PotatoVis");
         Part(PrimitiveType.Sphere, "Body", g.transform, Vector3.zero, new Vector3(0.10f, 0.065f, 0.075f), new Vector3(0, 25f, 0), m);
         return g;
     }
 
-    static GameObject Carrot(Material body, Material leaf)
+    internal static GameObject Carrot(Material body, Material leaf)
     {
         var g = new GameObject("CarrotVis");
         Part(PrimitiveType.Capsule, "Body", g.transform, Vector3.zero, new Vector3(0.035f, 0.085f, 0.035f), new Vector3(0, 0, 90f), body);
@@ -534,7 +534,7 @@ public static class BuildAdoboPrepScene
         return g;
     }
 
-    static GameObject Gata(Material can, Material band)
+    internal static GameObject Gata(Material can, Material band)
     {
         var g = new GameObject("GataVis");
         Part(PrimitiveType.Cylinder, "Can", g.transform, Vector3.zero, new Vector3(0.075f, 0.05f, 0.075f), Vector3.zero, can);
@@ -623,7 +623,7 @@ public static class BuildAdoboPrepScene
         return g;
     }
 
-    static GameObject SpiceJar(Color powder, string name)
+    internal static GameObject SpiceJar(Color powder, string name)
     {
         var g = new GameObject(name + "Vis");
         var glass = Mat("SpiceJarGlass", new Color(0.92f, 0.95f, 0.96f), 0.0f, 0.9f);
