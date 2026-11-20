@@ -83,21 +83,20 @@ public static class CurryProps
                 new Vector2(0.121f, 0.024f), new Vector2(0.119f, 0.026f), new Vector2(0.098f, 0.018f),
                 new Vector2(0.078f, 0.011f), new Vector2(0.040f, 0.009f), new Vector2(0f, 0.009f) },
             48, "CurryPlate_Body", MESH_DIR + "/CurryPlate_Body.asset");
+        // band follows the INNER rim slope ((0.098,0.018)→(0.119,0.026)) 0.8 mm above it
         var bandMesh = SinigangProps.LatheAsset(new[] {
-                new Vector2(0.104f, 0.0172f), new Vector2(0.110f, 0.0198f), new Vector2(0.115f, 0.0222f) },
-            48, "CurryPlate_Band", MESH_DIR + "/CurryPlate_Band.asset");
+                new Vector2(0.104f, 0.0211f), new Vector2(0.110f, 0.0234f), new Vector2(0.115f, 0.0253f) },
+            48, "CurryPlate_RimBand", MESH_DIR + "/CurryPlate_RimBand.asset");
 
         var g = new GameObject("CurryPlateVis");
         var plate = new GameObject("Plate"); plate.transform.SetParent(g.transform, false);
         plate.AddComponent<MeshFilter>().sharedMesh = plateMesh;
         plate.AddComponent<MeshRenderer>().sharedMaterial = M("PlateCeramic", new Color(0.97f, 0.96f, 0.93f), 0f, 0.85f);
         var band = new GameObject("RimBand"); band.transform.SetParent(g.transform, false);
-        band.transform.localPosition = new Vector3(0f, 0.0006f, 0f);   // just above the rim surface
         band.AddComponent<MeshFilter>().sharedMesh = bandMesh;
         band.AddComponent<MeshRenderer>().sharedMaterial = M("PlateBand", new Color(0.18f, 0.35f, 0.70f), 0f, 0.8f);
 
-        var sauce   = M("CurrySauce",   new Color(0.93f, 0.62f, 0.12f), 0f, 0.80f);
-        var chicken = M("CurryChicken", new Color(0.86f, 0.62f, 0.32f), 0f, 0.45f);
+        var sauce   = M("CurrySauce",   new Color(0.90f, 0.56f, 0.10f), 0f, 0.85f);
         var potato  = M("CurryPotato",  new Color(0.97f, 0.83f, 0.42f), 0f, 0.35f);
         var carrot  = M("CurryCarrot",  new Color(0.95f, 0.42f, 0.08f), 0f, 0.45f);
         var redPep  = M("CurryPepperRed",   new Color(0.80f, 0.08f, 0.06f), 0f, 0.70f);
@@ -111,17 +110,57 @@ public static class CurryProps
         }
 
         // sauce: a wide flat pool + a low dome so it reads as thick gravy, not paint
-        Add(PrimitiveType.Cylinder, "SaucePool", new Vector3(0, 0.002f, 0), new Vector3(0.150f, 0.002f, 0.150f), Vector3.zero, sauce);
-        Add(PrimitiveType.Sphere,   "SauceDome", new Vector3(0, 0.004f, 0), new Vector3(0.130f, 0.016f, 0.130f), Vector3.zero, sauce);
+        // irregular edge: a few overlapping flat blobs instead of one hard disc (read as "pizza")
+        Add(PrimitiveType.Sphere, "SauceDome", new Vector3(0, 0.002f, 0), new Vector3(0.140f, 0.008f, 0.140f), Vector3.zero, sauce);
+        for (int i = 0; i < 5; i++)
+        {
+            float a = (i * 72f + 20f) * Mathf.Deg2Rad;
+            Add(PrimitiveType.Sphere, "SauceBlob" + i, new Vector3(Mathf.Cos(a) * 0.040f, 0.001f, Mathf.Sin(a) * 0.040f),
+                new Vector3(0.090f, 0.006f, 0.070f), new Vector3(0, i * 72f + 20f, 0), sauce);
+        }
 
         var rng = new System.Random(23);
         float Rnd(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-        // chicken pieces (irregular rounded lumps) — outer ring
-        for (int i = 0; i < 6; i++)
+        // chicken: the real AI chicken parts (same model the Adobo chop uses), tinted golden curry-brown.
+        // Primitive capsules read as hotdogs and spheres as eggs.
+        var cooked = M("CurryChickenCooked", new Color(0.95f, 0.66f, 0.30f), 0f, 0.55f);
+        var src = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/AdoboTex/ChickenPartsAI_Mat.mat");
+        if (src != null && src.mainTexture != null)
         {
-            float a = (i * 60f + 15f) * Mathf.Deg2Rad, d = 0.040f;
-            Add(PrimitiveType.Sphere, "Chicken" + i, new Vector3(Mathf.Cos(a) * d, 0.012f, Mathf.Sin(a) * d),
-                new Vector3(Rnd(0.030f, 0.036f), 0.020f, Rnd(0.022f, 0.028f)), new Vector3(0, Rnd(0f, 180f), Rnd(-10f, 10f)), chicken);
+            cooked.mainTexture = src.mainTexture;
+            if (src.HasProperty("_BumpMap") && src.GetTexture("_BumpMap") != null)
+            { cooked.SetTexture("_BumpMap", src.GetTexture("_BumpMap")); cooked.EnableKeyword("_NORMALMAP"); }
+        }
+        var parts = new System.Collections.Generic.List<Mesh>();
+        foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/Models/chicken_parts_ai.fbx"))
+            if (o is Mesh mesh) parts.Add(mesh);
+        if (parts.Count > 0)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                var mesh = parts[i % parts.Count];
+                float a = (i * 60f + 15f) * Mathf.Deg2Rad, d = i % 2 == 0 ? 0.045f : 0.032f;
+                var go = new GameObject("Chicken" + i);
+                go.transform.SetParent(g.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = cooked;
+                float s0 = 0.045f / Mathf.Max(mesh.bounds.size.x, mesh.bounds.size.y, mesh.bounds.size.z);
+                go.transform.localScale = Vector3.one * s0;
+                go.transform.localRotation = Quaternion.Euler(Rnd(-15f, 15f), Rnd(0f, 360f), Rnd(-15f, 15f));
+                // centre the mesh (parts share one FBX pivot) and rest it on the sauce
+                Vector3 c = go.transform.localRotation * (mesh.bounds.center * s0);
+                go.transform.localPosition = floor + new Vector3(Mathf.Cos(a) * d, 0.012f, Mathf.Sin(a) * d) - c;
+            }
+        }
+        else
+        {
+            var chicken = M("CurryChicken", new Color(0.68f, 0.40f, 0.16f), 0f, 0.50f);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i * 60f + 15f) * Mathf.Deg2Rad, d = 0.040f;
+                Add(PrimitiveType.Cube, "ChickenChunk" + i, new Vector3(Mathf.Cos(a) * d, 0.010f, Mathf.Sin(a) * d),
+                    new Vector3(0.026f, 0.016f, 0.022f), new Vector3(Rnd(-18f, 18f), Rnd(0f, 90f), Rnd(-18f, 18f)), chicken);
+            }
         }
         // potato cubes — inner ring
         for (int i = 0; i < 5; i++)
