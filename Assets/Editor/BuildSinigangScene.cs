@@ -340,12 +340,12 @@ public static class BuildSinigangScene
     /// Planar knife slices on a primitive/split ingredient: `wholePart` (child renderer name) is cut by
     /// the ChickenCrossSection shader; every other renderer is hidden on the first chop; one solid piece
     /// per chop appears on the cut slab, then all pieces pile up at the item's home spot when diced.
-    static void AddPlanarSlices(GameObject item, string wholePart, int pieces, Color interior, string pieceMat)
+    internal static void AddPlanarSlices(GameObject item, string wholePart, int pieces, Color interior, string pieceMat)
     {
         Renderer whole = null;
         var others = new List<Renderer>();
         foreach (var r in item.GetComponentsInChildren<Renderer>(true))
-            if (whole == null && r.name == wholePart) whole = r; else others.Add(r);
+            if (whole == null && (wholePart == null || r.name == wholePart)) whole = r; else others.Add(r);   // null = first renderer (Vegetable Pack items)
         if (whole == null) throw new System.Exception($"{item.name}: walang '{wholePart}' na renderer");
         var shader = Shader.Find("MonsterChef/ChickenCrossSection");
         if (shader == null) throw new System.Exception("Walang MonsterChef/ChickenCrossSection shader");
@@ -388,7 +388,7 @@ public static class BuildSinigangScene
     }
 
     /// Seat the bounds-bottom-centre of `go` on a world point.
-    static void PlaceAt(GameObject go, Vector3 worldBottom)
+    internal static void PlaceAt(GameObject go, Vector3 worldBottom)
     {
         var b = BuildAdoboPrepScene.WorldBounds(go);
         go.transform.position += worldBottom - new Vector3(b.center.x, b.min.y, b.center.z);
@@ -405,7 +405,7 @@ public static class BuildSinigangScene
         return m;
     }
 
-    static void EnsureInBuildSettings(string path)
+    internal static void EnsureInBuildSettings(string path)
     {
         var list = EditorBuildSettings.scenes.ToList();
         if (list.Any(s => s.path == path)) return;
