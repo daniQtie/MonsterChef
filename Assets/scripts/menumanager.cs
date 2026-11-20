@@ -13,7 +13,7 @@ public class menumanager : MonoBehaviour
     public void ShowAdobo() { Show("Let's cook Adobo?", "AdoboPrepScene"); }
     public void ShowSinigang() { Show("Let's cook Sinigang?", "SinigangPrepScene"); }
     public void ShowKaldereta() { Show("Let's cook Kaldereta?", "KalderetaScene"); }
-    public void ShowCurry() { Show("Let's cook Chicken Curry?", "CurryScene"); }
+    public void ShowCurry() { Show("Let's cook Chicken Curry?", "CurryPrepScene"); }   // Level 1 prep → NEXT LEVEL → CurryScene (C7)
 
     void Show(string text, string scene)
     {

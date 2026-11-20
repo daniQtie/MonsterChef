@@ -232,8 +232,15 @@ public class PrepLevelManager : MonoBehaviour
     {
         complete = true;
         yield return new WaitForSeconds(completeDelay);
-        Feedback("<color=#FFD45A>GOOD JOB!</color> Kumpleto na ang mga kailangan.", 2.5f);
-        if (completePanel == null) yield break;
+        if (completePanel == null)
+        {
+            Feedback("<color=#FFD45A>GOOD JOB!</color> Kumpleto na ang mga kailangan.", 2.5f);
+            yield break;
+        }
+        // The GOOD JOB panel already says it — showing the HUD card too stacked 3 panels (HUD card + panel +
+        // wall checklist) and hid the NEXT LEVEL text (C7 QA, 2026-11-20). Hide the HUD card instead.
+        if (hudCanvas != null) hudCanvas.gameObject.SetActive(false);
+        feedbackUntil = 0f;
 
         var cam = Camera.main;
         if (cam != null)
