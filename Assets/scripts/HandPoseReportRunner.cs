@@ -45,13 +45,20 @@ public class HandPoseReportRunner : MonoBehaviour
         yield return Look(-70f, 1.0f); yield return Shot("Tumingala (look up)");
 
         // ── holding items ──
-        bool sinigang = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Sinigang");
+        string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        bool sinigang = sceneName.Contains("Sinigang");
+        bool curry = sceneName.Contains("Curry");
         string[] heldItems = sinigang
             ? new[] { "Onion", "Tomato", "Radish", "Water", "Pork", "Kangkong", "SinigangMix", "Patis" }
+            : curry
+            ? new[] { "Onion", "Potato", "Carrot", "Patis", "CurryPowder", "CoconutMilk", "BellPepper", "Chicken", "Garlic" }
             : new[] { "SoySauce", "Vinegar", "Garlic", "BayLeaves", "Chicken", "Pan" };
+        var cutItems = sinigang ? new[] { "Onion", "Tomato", "Radish" }
+                     : curry ? new[] { "Chicken", "Garlic", "Onion", "Potato", "Carrot" }
+                     : new[] { "Garlic", "Chicken" };
         foreach (var n in heldItems)
         {
-            var ing = FindIng(n, sinigang ? (n == "Onion" || n == "Tomato" || n == "Radish") : (n == "Garlic" || n == "Chicken"));
+            var ing = FindIng(n, System.Array.IndexOf(cutItems, n) >= 0);
             if (ing == null) continue;
             grab.ForceGrab(ing);
             yield return Look(30f, 0.9f);
@@ -62,11 +69,11 @@ public class HandPoseReportRunner : MonoBehaviour
 
         // ── chopping the chicken ──
         var knife = FindFirstObjectByType<KnifeGrabbable>();
-        if (sinigang && rm != null && cut != null && knife != null && rm.CurrentStepType == RecipeManager.StepType.Cut)
+        if ((sinigang || curry) && rm != null && cut != null && knife != null && rm.CurrentStepType == RecipeManager.StepType.Cut)
         {
-            // ── Sinigang: every Cut step (onion, tomato, radish) ──
+            // ── Sinigang / Curry: every Cut step ──
             grab.ForceGrabKnife(knife);
-            for (int guard = 0; guard < 6 && rm.CurrentStepType == RecipeManager.StepType.Cut; guard++)
+            for (int guard = 0; guard < 8 && rm.CurrentStepType == RecipeManager.StepType.Cut; guard++)
             {
                 string n = rm.CurrentRequiredIngredient;
                 var item = FindIng(n, true);
@@ -133,7 +140,7 @@ public class HandPoseReportRunner : MonoBehaviour
             if (AdoboServeToHand.HeldDish != null)
             {
                 Stand(new Vector3(0.3f, 0f, 1.0f), 180f);
-                yield return Look(25f, 1.0f); yield return Shot(sinigang ? "Lutong sinigang sa kamay" : "Lutong adobo sa kamay");
+                yield return Look(25f, 1.0f); yield return Shot(sinigang ? "Lutong sinigang sa kamay" : curry ? "Lutong curry sa kamay" : "Lutong adobo sa kamay");
             }
         }
 

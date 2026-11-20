@@ -114,6 +114,13 @@ public static class HandPoseReport
         StartRun("Assets/Scenes/SinigangScene.unity");
     }
 
+    [MenuItem("Tools/Monster Chef/Hand Pose Report (Curry)")]
+    public static void RunCurry()
+    {
+        if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; return; }
+        StartRun("Assets/Scenes/CurryScene.unity");
+    }
+
     [MenuItem("Tools/Monster Chef/Hand Pose Report (rebuild sheet only)")]
     public static void RebuildSheet() => BuildSheet(true);
 
