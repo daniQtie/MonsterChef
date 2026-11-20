@@ -110,6 +110,9 @@ public static class BuildCurryScene
         var onion = Put(CurryProps.Onion(), "Onion", row[0], true, true);
         var potato = Put(CurryProps.Potato(), "Potato", row[1], true, true);
         var carrot = Put(CurryProps.Carrot(), "Carrot", row[2], true, true);
+        // C5 - the Vegetable Pack carrot lies diagonally in its mesh, so Auto saw a "flat" AABB and laid it on an open
+        // palm (Tray). It is a long round item → wrap the fingers around it.
+        carrot.GetComponent<IngredientInteractable>().handGrip = IngredientInteractable.HandGrip.Wrap;
         Put(CurryProps.CoconutMilk(), "CoconutMilk", row[3], true, false);
         Put(CurryProps.BellPepper(), "BellPepper", row[4], true, false);
 
