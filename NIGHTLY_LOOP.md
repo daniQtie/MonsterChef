@@ -67,7 +67,7 @@ State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 
 ## 3. Ang HUKOM ay ang test, hindi ang sarili mong sabi
 - Tapos lang ang milestone kapag pumasa ang "DONE" check nito (exit code / report), hindi dahil "mukhang ok".
-- Gabi-gabi: **Adobo PlaythroughTest dapat PASS pa rin** (regression). Kapag nasira mo ito → ayusin bago tumuloy.
+- **Adobo PlaythroughTest dapat PASS pa rin** (regression) — patakbuhin LANG kapag may nabago sa SHARED code sa takbong ito: anumang `Assets/scripts/*.cs` (GrabSystem, FirstPersonArms, StirCameraLock, SafetyMonitor, SlicedIngredient, atbp.), `Assets/Shaders/`, o ang builder ng Adobo / ng kitchen (`BuildAdoboPrepScene`, `ApplyKitchenTheme`, `CompactAdoboKitchen`, `AddSafetySystem`). Kapag ang nabago ay Curry/Sinigang/Kaldereta-only (kanilang builder, props, o test-runner) → LAKTAWAN ang Adobo test at isulat sa ulat "Adobo regression: nilaktawan (walang shared code na nabago)". Kapag hindi sigurado → patakbuhin. Kapag nasira mo ito → ayusin bago tumuloy. (Niel, 2026-11-23: para makatipid sa usage/oras ng Unity.)
 - BAWAL bawasan o luwagan ang mga check: huwag tanggalin/i-skip ang check, huwag baguhin ang expected na score/stars/errors,
   huwag i-catch ang failure para pumasa. Puwede lang MAGDAGDAG ng check.
 - **[x] lang kapag LAHAT ng bahagi ng DONE check ay pumasa, KASAMA ang QA review sa ibaba.** May kulang kahit isa →
