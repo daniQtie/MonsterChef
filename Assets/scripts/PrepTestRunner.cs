@@ -123,7 +123,9 @@ public class PrepTestRunner : MonoBehaviour
             if (!it.required || !all.TryGetValue(it.ingredientName, out var ing) || ing == null) continue;
             yield return GrabOne(ing);
             if (grab.HeldIngredientName != it.ingredientName) continue;
-            if (n % 4 == 0) yield return Shot($"Hawak: {it.ingredientName}");
+            // let the hand finish blending into its grip first (the shot 2 frames after GRAB caught the
+            // plate mid-swing → looked upside-down, C7 QA 2026-11-20; steady pose is palm-up + level)
+            if (n % 4 == 0) { yield return new WaitForSeconds(0.6f); yield return Shot($"Hawak: {it.ingredientName}"); }
             yield return ReleaseAtTable();
             yield return new WaitForSeconds(0.5f);
             if (mgr.IsPlaced(ing)) { res.placed++; Log($"TAMA: {it.ingredientName} nasa mesa"); }
