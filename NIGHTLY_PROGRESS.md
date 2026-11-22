@@ -154,6 +154,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 - [ ] C8 final
 
 ## Log (pinakabago sa itaas)
+- 2026-11-23 02:00 (loop madaling-araw) — HINDI nagsimula: Unity (binuksan ko 1x, wala pang bukas) ay isPlaying=true. Walang ginalaw. Usage: weekly 8%, 5-hour 3%. Ulat: `TestReports/Nightly/2026-11-23-madaling-araw.md`.
 - 2026-11-20 20:00-21:05 (loop run15) — C6 code + C7 WIP. Commits 99b8bb1, 5857b4c. UI parity Curry PASS; Curry + Adobo PlaythroughTest PASS; Curry PrepTest PASS 13/13; Sinigang PrepTest PASS (12/12). HUMINTO: puno ang C: drive (0 MB libre, 238 GB) — hindi na makapag-compile/test ang Unity nang ligtas. Binura ko lang ang mga PNG sa `TestReports/PlaythroughTest/` na eksaktong kopya ng `TestReports/Curry/C6_playthrough/` (36 MB) para makapag-commit. Usage: weekly 45→47%, 5-hour 30→47%. Ulat: `TestReports/Nightly/2026-11-20.md`.
 - 2026-11-20 (supervised) — C3 BuildCurryScene, Curry + Adobo tests PASS. Paalala: kapag walang focus ang Unity window, hindi tumatakbo ang `delayCall` (test/refresh) — ipa-focus muna (Alt + SetForegroundWindow).
 - 2026-11-20 (supervised, Niel: "Simulan mo na ngayon ang C1") — C1: bagong 17-step CurrySteps sa RecipeManager. C2: CurryProps + lutong curry sa plato (3 bersyon: itlog → hotdog → totoong AI chicken parts). Binuksan ulit ang Unity; walang compile error.
