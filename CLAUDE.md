@@ -242,6 +242,22 @@ Second full recipe, built the same way as Adobo. Both scenes are **builder outpu
   - Never `AssetDatabase.Refresh()` directly inside `Unity_RunCommand` (it hung the Editor). Use `EditorApplication.delayCall += () => AssetDatabase.Refresh();`.
   - **A locked Windows screen pauses Unity** (play-mode tests stop mid-run and resume after unlock).
   - After a Safe-Mode restart, unity-mcp can list 0 tools until it is reconnected in `/mcp`.
+  - **Only ONE loop session may drive the repo/Editor at a time.** On 2026-11-23 two nightly sessions fired together. The second one saw `isPlaying == true` (the first one's test), and its §6 `git checkout main` deleted the branch-only files (CurryPrepScene, …) out from under the open Editor. If scenes/scripts suddenly go missing, check `git reflog` and `git checkout nightly/sinigang`, then Refresh.
+
+### Curry (Level 1 prep + Level 2 cooking) — 2026-11-19 → 2026-11-23, branch `nightly/sinigang`
+Third recipe, built like Sinigang. Both scenes are **builder output**.
+- **`CurryScene`** = `Assets/Editor/BuildCurryScene.cs` (menu `Tools → Monster Chef → Curry → Build Curry Scene (C3)`). Copies AdoboScene and keeps the PAN as the vessel. Recipe = `RecipeManager.CurrySteps` (17 steps):
+  - Cut Chicken ×9, Garlic ×6, Onion, Potato, Carrot ×4
+  - Add Garlic, Onion, Chicken → Measure Patis → Add CurryPowder, CoconutMilk, Potato, Carrot → Cook 12 s → Add BellPepper → Stir → Serve on a plate
+  - Props come from `Assets/Editor/CurryProps.cs`; the cooked `CurryPlate()` prefabs are in `Assets/Models/Placeholders/Curry_*`.
+  - Planar slices for Onion/Potato/Carrot. The carrot has `handGrip = Wrap` (Auto made it a Tray).
+  - The minced garlic heap is moved off the board, so the board stays clear for the later cuts.
+- **`CurryPrepScene`** = `Assets/Editor/BuildCurryPrepScene.cs`. It starts from the built AdoboPrepScene and needs 13 items (2×7 slots, 2-column checklist, Patis on the shelf). The flow is MainMenu Curry → CurryPrepScene → NEXT LEVEL → CurryScene.
+- **Prep GOOD JOB panel (all 3 prep scenes):** when it opens, `PrepLevelManager.Complete` hides the HUD card AND the wall checklist board. Same dark/gold style, so the two overlapped became unreadable. `BuildAdoboPrepScene.BuildCompletePanel` uses an autosized 36–44 message and a short "Level 1 [OK] >> Level 2" line. Rebuild order after changing it: Adobo prep → Sinigang prep → Curry prep.
+- **Tests:**
+  - `PlaythroughTest.Run("Assets/Scenes/CurryScene.unity", true)`, expecting 100/3★/0 and 75/1★/3.
+  - `PrepTest.RunCurry()` → 13/13. It includes a "GOOD JOB panel (malapit, 1.5 m)" shot at the real spawn distance.
+  - `UIParityCheck` (Curry menu) and `HandPoseReport.RunCurry()`.
 
 ### Kitchen safety (Adobo) — `SafetyMonitor` / `SafetyStation` / `SafetyBriefing` (session 2026-11-07)
 NC II "Follow workplace safety and hygiene procedures". Installed by `Assets/Editor/AddSafetySystem.cs` (menu: `Tools → Monster Chef → Add Safety System (Adobo prep + cooking)`, confirm dialog) — it installs the cooking side into **AdoboScene** and then **re-runs `BuildAdoboPrepScene.Build()`** (which strips every `Safety_*` root / `SafetyMonitor` / `CameraRig/Safety_HUD` copied from AdoboScene, disables `StoveFlame` in prep, and calls `AddSafetySystem.BuildBriefing`).
