@@ -812,12 +812,18 @@ public static class BuildAdoboPrepScene
         var gj = Txt("GoodJob", c.transform, "GOOD JOB!", 120, Gold, TextAlignmentOptions.Center, overlay);
         gj.fontStyle = FontStyles.Bold;
         At(gj.rectTransform, 0, 225, 940, 140);
-        var msg = Txt("Msg", c.transform, "Nakahanda na ang lahat ng kailangan para sa Adobo.\nHanda ka nang magluto!", 38, Color.white,
+        var msg = Txt("Msg", c.transform, "Nakahanda na ang lahat ng kailangan para sa Adobo.\nHanda ka nang magluto!", 46, Color.white,
                TextAlignmentOptions.Center, overlay);
         msg.fontStyle = FontStyles.Bold;
-        At(msg.rectTransform, 0, 85, 940, 120);
-        At(Txt("Progress", c.transform, "<color=#8BE08B>Level 1: Preparing the Dish [OK]</color>   >>   Level 2: Pagluluto ng Adobo",
-               28, new Color(0.9f, 0.84f, 0.74f), TextAlignmentOptions.Center, overlay).rectTransform, 0, -10, 940, 50);
+        // C7 QA (2026-11-23): the small lines were hard to read → bigger, autosize so longer dish names still fit
+        msg.enableAutoSizing = true; msg.fontSizeMin = 36; msg.fontSizeMax = 44;
+        At(msg.rectTransform, 0, 75, 980, 170);   // 3 lines at 44 (long dish names wrap)
+        var prog = Txt("Progress", c.transform, "<color=#8BE08B>Level 1 [OK]</color>  >>  Level 2: Pagluluto ng Adobo",
+               34, new Color(0.9f, 0.84f, 0.74f), TextAlignmentOptions.Center, overlay);
+        prog.fontStyle = FontStyles.Bold;
+        prog.textWrappingMode = TextWrappingModes.NoWrap;
+        prog.enableAutoSizing = true; prog.fontSizeMin = 28; prog.fontSizeMax = 40;
+        At(prog.rectTransform, 0, -40, 960, 50);
 
         // NEXT LEVEL button
         var btnImg = Img("NextLevelButton", c.transform, Gold, true, 0.35f);
@@ -839,8 +845,11 @@ public static class BuildAdoboPrepScene
         gb.onGaze = new UnityEngine.Events.UnityEvent();
         UnityEventTools.AddPersistentListener(gb.onGaze, mgr.GoNextLevel);
 
-        At(Txt("Hint", c.transform, "Tumingin sa button nang 2 segundo, o pindutin ang B", 26,
-               new Color(0.85f, 0.78f, 0.68f), TextAlignmentOptions.Center, overlay).rectTransform, 0, -270, 900, 40);
+        var hint = Txt("Hint", c.transform, "Tumingin sa button nang 2 segundo, o pindutin ang B", 32,
+               new Color(0.85f, 0.78f, 0.68f), TextAlignmentOptions.Center, overlay);
+        hint.fontStyle = FontStyles.Bold;
+        hint.enableAutoSizing = true; hint.fontSizeMin = 26; hint.fontSizeMax = 32;
+        At(hint.rectTransform, 0, -270, 960, 50);
         // The panel spawns 1.5 m in front of the player, often INSIDE the checklist wall when standing at the
         // prep table → the BG/button got hidden and only the overlay text floated over the board. Overlay images too.
         var uiOverlay = AddSafetySystem.UIOverlayMaterial();

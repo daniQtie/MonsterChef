@@ -241,6 +241,11 @@ public class PrepLevelManager : MonoBehaviour
         // wall checklist) and hid the NEXT LEVEL text (C7 QA, 2026-11-20). Hide the HUD card instead.
         if (hudCanvas != null) hudCanvas.gameObject.SetActive(false);
         feedbackUntil = 0f;
+        // The panel spawns in front of the wall checklist and has the same dark/gold style → both became
+        // unreadable where they overlap (C7 QA 2026-11-23). The list is complete and the panel says so
+        // ("Level 1 [OK]"), so hide the board while the panel is up.
+        var board = checklistText != null ? checklistText.GetComponentInParent<Canvas>(true) : null;
+        if (board != null) board.rootCanvas.gameObject.SetActive(false);
 
         var cam = Camera.main;
         if (cam != null)

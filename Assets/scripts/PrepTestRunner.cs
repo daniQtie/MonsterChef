@@ -144,6 +144,12 @@ public class PrepTestRunner : MonoBehaviour
             Aim(mgr.completePanel.transform.position);
             yield return new WaitForSeconds(0.3f);
             yield return Shot("GOOD JOB panel");
+            // Close-up at the real spawn distance (1.5 m, facing it) — the shot above is from 1.6 m behind the
+            // table, which makes the text look smaller than in the headset (C7 QA readability check).
+            var pt = mgr.completePanel.transform;
+            yield return GoFace(pt.position, 1.5f, -pt.forward);
+            yield return new WaitForSeconds(0.2f);
+            yield return Shot("GOOD JOB panel (malapit, 1.5 m)");
         }
         else Fail("Hindi lumabas ang GOOD JOB panel");
         string cl = mgr.checklistText != null ? mgr.checklistText.text : "";

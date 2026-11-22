@@ -115,7 +115,7 @@ public static class BuildCurryPrepScene
             foreach (var t in mgr.completePanel.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
                 if (t.name == "Msg") t.text = "Nakahanda na ang lahat ng kailangan para sa Curry.\nHanda ka nang magluto!";
-                else if (t.name == "Progress") t.text = "<color=#8BE08B>Level 1: Preparing the Dish [OK]</color>   >>   Level 2: Pagluluto ng Curry";
+                else if (t.name == "Progress") t.text = "<color=#8BE08B>Level 1 [OK]</color>  >>  Level 2: Pagluluto ng Curry";
                 else continue;
                 EditorUtility.SetDirty(t);
             }
