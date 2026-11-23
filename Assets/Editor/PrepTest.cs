@@ -20,6 +20,9 @@ public static class PrepTest
     [MenuItem("Tools/Monster Chef/Sinigang/Prep Test (SinigangPrepScene)")]
     public static void RunSinigang() => Run("Assets/Scenes/SinigangPrepScene.unity");
 
+    [MenuItem("Tools/Monster Chef/Curry/Prep Test (CurryPrepScene)")]
+    public static void RunCurry() => Run("Assets/Scenes/CurryPrepScene.unity");
+
     [MenuItem("Tools/Monster Chef/Prep Test (AdoboPrepScene)")]
     public static void RunAdobo() => Run("Assets/Scenes/AdoboPrepScene.unity");
 
