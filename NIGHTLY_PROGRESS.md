@@ -97,7 +97,8 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
-- [BAGO 2026-11-23 run17 — HINDI pa ibi-build] **Kaldereta recipe proposal (Beef Kaldereta, Pinoy style).**
+- [SINAGOT 2026-11-23 23:20 ni Niel — APRUBADO, simulan ang K1] **FINAL na Kaldereta recipe = 17 steps** (pinagsama ang proposal sa ibaba + sagot ni Niel): Cut Beef x6 / Garlic x6 / Onion x4 / Potato x4 / Carrot x4 → Add Garlic, Onion, Beef → Add TomatoSauce → Add Water (pitsel ng Sinigang) → Cook 12 s → Add Potato, Carrot, LiverSpread, BellPepper → Stir 3 s → Serve sa PLATO. Lutuan = KALDERO (gaya ng Sinigang). Q3 keso/gisantes = WALA (simple). Q4 Measure step = WALA. **GOAL ni Niel: tapos ang buong Kaldereta (K1–K8) bago matapos ang 2026-11-24.**
+  Orihinal na proposal ng run17: **Kaldereta recipe proposal (Beef Kaldereta, Pinoy style).**
   Isulat lang ang "OK" o ang babaguhin mo sa ilalim nito. (Ang lumang `KalderetaSteps` ay 7 Add-step lang, walang hiwa/luto.)
   | # | Type | Ingredient | Dami/Oras |
   |---|------|-----------|-----------|
@@ -198,6 +199,17 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
       KULANG: (1) `PrepLevelManager` fix (itago ang HUD card kapag lumabas ang GOOD JOB panel — 3 panel nagpapatong sa 11–13.png) ay HINDI pa na-compile/natest (napuno ang C: drive); (2) i-run ulit: Curry + Adobo + Sinigang PrepTest; (3) ulitin ang QA review; (4) iba pang QA notes: Plate sa kamay malaki/baligtad (10.png), maliit na teksto sa GOOD JOB panel.
       DONE 2026-11-23 (loop, commit 11709af): na-compile + na-verify ang HUD-card fix; QA (Sonnet) #1 HIGH = GOOD JOB panel nakapatong sa checklist board (parehong istilo → hindi mabasa) → itinatago na ang board habang bukas ang panel; mas malaking mensahe (autosize 36–44, 3 linya), maikling "Level 1 [OK] >> Level 2" na linya, bagong shot "GOOD JOB panel (malapit, 1.5 m)". Rebuild Adobo → Sinigang → Curry prep. PrepTest Curry 13/13, Sinigang 12/12, Adobo 9/9 (3/3 MALI bawat isa). QA re-review: wala nang high; natitirang low = reticle-dot sa text (gaze reticle), mabilis na test kaya mukhang "stale" ang MALI card, hover label "Potato".
 - [x] C8 final — DONE 2026-11-23: Curry PlaythroughTest PASS (100/3★/0, 75/1★/3), Sinigang PASS (100/3★/0, 75/1★/3), Adobo PASS (100/3★/0, 75/1★/3), 3 PrepTest PASS, CLAUDE.md bagong section "Curry (Level 1 prep + Level 2 cooking)". Shots: `TestReports/Curry/C8_playthrough/`. NOTE: C6 ay `[ ]` pa rin — naghihintay ng sagot ni Niel sa 2 QA tanong (garlic "bubog", result card sa harap ng ulam). SUSUNOD: desisyon ni Niel — i-merge ang nightly/sinigang sa main; tapos Kaldereta (recipe proposal muna).
+
+## Kaldereta milestones (aprubado 2026-11-23) — DEADLINE: 2026-11-24 (Niel)
+Kopyahin ang pattern ng Curry/Sinigang (BuildCurryScene, BuildSinigangScene kaldero, CurryProps). Bilisan: isang milestone = isang commit, tests ang hukom.
+- [x] K1 recipe — `RecipeManager.KalderetaSteps` = 17 steps (2026-11-23, supervised). Hindi pa na-compile sa Unity — i-verify sa simula ng susunod na takbo (pareho ang syntax ng Curry). Ang lumang KalderetaScene ay hindi tugma hanggang K3.
+- [ ] K2 models — `KalderetaProps.cs`: reuse Beef (`beef steak.glb`), Curry Onion/Potato/Carrot/BellPepper, TomatoSauce can, LiverSpread can, Sinigang WaterPitcher + Kaldero; BAGO: lutong kaldereta sa plato (pula-orange na sauce, beef cubes, patatas/carrot, bell pepper)
+- [ ] K3 BuildKalderetaScene — kopya ng AdoboScene, pan → KALDERO (gaya ng BuildSinigangScene), planar slices Beef/Onion/Potato/Carrot, kaldereta pot contents, serve = plato; PlaythroughTest Kaldereta 100/3★/0 + 75/1★/3
+- [ ] K4 serve + cook (malamang kasama na sa K3)
+- [ ] K5 kamay/grips — HandPoseReport para sa Kaldereta (beef, lata, pitsel)
+- [ ] K6 UI parity + QA
+- [ ] K7 KalderetaPrepScene — kopya ng CurryPrepScene pattern; PrepTest.RunKaldereta 12/12; MainMenu Kaldereta → KalderetaPrepScene → NEXT → KalderetaScene
+- [ ] K8 final — lahat ng tests (4 recipe playthrough + 4 prep), CLAUDE.md Kaldereta section
 
 ## Log (pinakabago sa itaas)
 - 2026-11-23 20:08-21:40 (loop run17) — C6 TAPOS (b392a03, 0b6e7aa): cream garlic, result card + huling pop-up sa itaas ng ulam, SCORE pill nakatago pagka-complete. Curry + Adobo PlaythroughTest PASS (2× bawat isa). QA (Sonnet) 2 beses → walang high/medium. Kaldereta recipe proposal → "Mga tanong para kay Niel" (walang build). Sinigang regression HINDI natapos (Unity nawawalan ng focus → hindi tumatakbo ang delayCall/Play; inabot ng 90 min, pinahinto ko ang Play bago mag-checkout main). Usage: weekly 23→28%, 5-hour 3→43%. Ulat: `TestReports/Nightly/2026-11-23-run17.md`.
