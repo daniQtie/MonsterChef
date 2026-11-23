@@ -97,11 +97,11 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
-- [BAGO 2026-11-23] Dalawang nightly session ang sabay na nag-fire ngayong madaling-araw (02:00) — baka may duplicate na schedule? Paki-check ang scheduled tasks; ang pangalawa ay nag-`git checkout main` habang tumatakbo ang test ng una.
-- [BAGO 2026-11-23] Tapos na ang Curry (C1–C8, maliban sa C6 na naghihintay ng 2 sagot sa ibaba). I-merge ba ang `nightly/sinigang` sa `main`? Pagkatapos: gagawa ako ng Kaldereta recipe proposal.
-- [BAGO 2026-11-23] Sa prep levels, itinago ko ang wall checklist habang bukas ang GOOD JOB panel (nagpapatong sila). OK ba, o mas gusto mong manatili ang board at ilipat ang panel?
-- [BAGO 2026-11-20, URGENT] **Puno ang C: drive (0 MB libre sa 238 GB).** Huminto ang loop dahil dito. Paki-linis (hal. Unity cache, Downloads, Temp ~3 GB) bago ang susunod na takbo — hindi ako nagbura ng kahit ano na hindi gawa ng loop.
-- [BAGO 2026-11-20] C6 QA (shared sa Adobo): (1) Ang minced garlic ay mukhang puting bubog — papalitan ba ng kulay/texture (hal. cream na may konting dilaw), o ok na? (2) Kapag inilapag ang ulam, natatakpan ito ng "PINATAY ANG GAS" pop-up at pagkatapos ng result card (lumalabas sa gitna ng tingin, sa harap ng ulam). Gusto mo bang itaas ang result card / ilagay sa tabi ng ulam, o ok lang? Tingnan `TestReports/Curry/C6_playthrough/29.png`, `31.png`.
+- [SINAGOT 2026-11-23] Sabay na nag-fire 02:00: hindi duplicate — sarado ang app/PC noong 8 PM kaya tumakbo pagbukas, kasabay ng 1:30 AM task. Lock file ang solusyon (gagawin hiwalay).
+- [SINAGOT 2026-11-23] Na-merge na ni Niel ang nightly/sinigang sa main (256b8b7). Susunod: Kaldereta recipe proposal (HUWAG i-build hangga't hindi inaaprubahan).
+- [SINAGOT 2026-11-23] OK ang pagtago ng wall checklist habang bukas ang GOOD JOB panel — panatilihin.
+- [SINAGOT 2026-11-23] Disk: may ~9 GB libre na. Bantayan pa rin (≥ 5 GB bago magsimula).
+- [SINAGOT 2026-11-23, Niel: "ano yung mas maayos"] C6 QA: (1) minced garlic → gawing cream na may konting dilaw (hal. 0.93,0.86,0.62), hindi puting bubog — sa LAHAT ng scene na may garlic (shared sa Adobo → patakbuhin ang Adobo regression). (2) Result card → itaas nang kaunti (o itulak pataas/palayo) para kita pa rin ang inilapag na ulam sa ilalim; pareho sa lahat ng recipe. Pagkatapos: QA review ulit → [x] ang C6.
 - [SINAGOT 2026-11-19 ni Niel — APRUBADO, simulan ang C1] Mga sagot: Q1 = 17 steps, KASAMA ang sibuyas (Cut + Add Onion); Q2 = HIHIWAIN ang bawang (Cut Garlic x6, mince gaya ng Adobo — idagdag bilang Cut step bago ang Cut Onion → 18 steps na); Q3 = PAN / kawali (gaya ng Adobo); Q4 = KASAMA ang BellPepper; Q5 = ihahain sa PLATO (gaya ng Adobo).
   Orihinal na proposal: **Curry recipe proposal (Chicken Curry, Pinoy style).** HINDI ito ibi-build hangga't
   hindi mo inaaprubahan (NIGHTLY_LOOP §4). Isulat lang ang "OK" o ang babaguhin mo sa ilalim nito.
