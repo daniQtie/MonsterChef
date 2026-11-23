@@ -97,6 +97,40 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 
 ## Mga tanong para kay Niel
 (Isulat dito ang tanong + ituloy ang ibang milestone habang naghihintay.)
+- [BAGO 2026-11-23 run17 — HINDI pa ibi-build] **Kaldereta recipe proposal (Beef Kaldereta, Pinoy style).**
+  Isulat lang ang "OK" o ang babaguhin mo sa ilalim nito. (Ang lumang `KalderetaSteps` ay 7 Add-step lang, walang hiwa/luto.)
+  | # | Type | Ingredient | Dami/Oras |
+  |---|------|-----------|-----------|
+  | 1 | Cut | Beef (baka, `beef steak.glb`) | x6 (cubes) |
+  | 2 | Cut | Garlic | x6 (mince gaya ng Adobo) |
+  | 3 | Cut | Onion | x4 |
+  | 4 | Cut | Potato | x4 |
+  | 5 | Cut | Carrot | x4 |
+  | 6 | Add | Garlic | (gisa) |
+  | 7 | Add | Onion | |
+  | 8 | Add | Beef | |
+  | 9 | Add | TomatoSauce | |
+  | 10 | Cook | — pakulo (palambutin ang baka) | 12 s (bantay sa kalan) |
+  | 11 | Add | LiverSpread | |
+  | 12 | Add | Potato | (diced) |
+  | 13 | Add | Carrot | (diced) |
+  | 14 | Add | BellPepper | |
+  | 15 | Stir | — | 3 s |
+  | 16 | Serve | kaldereta sa plato (serve-to-hand → ilapag) | |
+  Safety: pareho (hugas −10, bantay sa kalan −5, patayin ang gas −10) → tests 100/3★/0 at 75/1★/3.
+  Prep (Level 1), kailangan sa mesa (12): Beef, Garlic, Onion, Potato, Carrot, TomatoSauce, LiverSpread, BellPepper,
+  Kaldero/Pan, Sandok, Plate, Knife. Distractors: SoySauce, Vinegar, BayLeaves, SinigangMix, Kangkong, Radish, Pork,
+  Chicken, CurryPowder, CoconutMilk, Patis, Egg.
+  Models: meron na — beef (`beef steak.glb`), garlic, onion/patatas/carrot/bell pepper (Curry), liver spread (lata),
+  tomato sauce (prep). KULANG → placeholder: lutong kaldereta sa plato (pula-orange na sauce + beef cubes + gulay).
+  Mga tanong:
+  - Q1: 16 steps OK, o paikliin (hal. tanggalin ang Cut Garlic + Add Garlic → 14)?
+  - Q2: Lutuan — KALDERO (gaya ng Sinigang, mas bagay sa nilaga/stew) o PAN (gaya ng Adobo/Curry)?
+  - Q3: Isasama ba ang keso (cheese) o gisantes (green peas) sa dulo? (Wala pang model; placeholder kung oo.)
+  - Q4: Seasoning — may Measure step ba (Patis o asin/paminta 1 tbsp), o wala?
+  - Q5: Paghahatid — plato o mangkok?
+  Iminumungkahing milestones pagka-apruba: K1 recipe → K2 props/placeholder → K3 BuildKalderetaScene → K4 serve+cook
+  → K5 kamay/grips → K6 UI parity → K7 KalderetaPrepScene → K8 final.
 - [SINAGOT 2026-11-23] Sabay na nag-fire 02:00: hindi duplicate — sarado ang app/PC noong 8 PM kaya tumakbo pagbukas, kasabay ng 1:30 AM task. Lock file ang solusyon (gagawin hiwalay).
 - [SINAGOT 2026-11-23] Na-merge na ni Niel ang nightly/sinigang sa main (256b8b7). Susunod: Kaldereta recipe proposal (HUWAG i-build hangga't hindi inaaprubahan).
 - [SINAGOT 2026-11-23] OK ang pagtago ng wall checklist habang bukas ang GOOD JOB panel — panatilihin.
@@ -150,7 +184,15 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 - [x] C3 BuildCurryScene — `Assets/Editor/BuildCurryScene.cs` (menu Tools → Monster Chef → Curry → Build Curry Scene (C3)): kopya ng AdoboScene; tinanggal ang SoySauce/Vinegar/BayLeaves; Patis sa puwesto ng toyo, CurryPowder sa suka, Onion/Potato/Carrot/Gata/BellPepper sa isang hilera sa gilid ng east table (0.40 m pagitan — sa unang run, 14 cm lang ang carrot at bell pepper kaya maling item ang na-grab); planar slices sa Onion/Potato/Carrot; kahoy na board + maliit na CHOP label + stir label + small-chop tuning (kopya ng Sinigang); kulay-curry ang laman ng kawali (+patatas/carrot/pepper bits); serve = CurryProps.CurryPlate. PlaythroughTest Curry PASS 100/3★/0 at 75/1★/3; Adobo regression PASS. Mga shot: `TestReports/Curry/C3_playthrough/` (11 hiwa ng patatas, 14 carrot, 26 halo, 28 hawak ang curry, 31 result card).
 - [x] C4 serve + cook — nagawa na sa C3: kusa ang Cook (12 s), kulay-curry ang laman ng kawali, curry plate sa kamay → ilapag → result card "CURRY COMPLETE!" (C3 shots 26, 28, 31).
 - [x] C5 kamay/grips — Hand Pose Report (Curry) (`HandPoseReport.RunCurry`, menu Tools → Monster Chef → Hand Pose Report (Curry)): hawak ang bawat bagong item + hiwa ng 5 sangkap + halo + curry sa kamay. Isang mali: ang carrot ay nakapatong sa bukas na palad (Auto → Tray dahil pahilis ang mesh) → `handGrip = Wrap` sa builder. Curry PASS ulit 100/3★ + 75/1★. Shots: `TestReports/Curry/C5_handpose/` (04 carrot, 24 curry sa kamay). Pareho sa Sinigang: medyo nasa ilalim ng mga daliri ang bilog na items (hindi blocker).
-- [ ] C6 UI parity — 2026-11-20 run15 (commit 99b8bb1): `UIParityCheck` Curry = PASS (61 props, 0 diff, 0 rule; menu Tools → Monster Chef → Curry → UI Parity Check). Curry PlaythroughTest PASS 100/3★/0 + 75/1★/3, Adobo PASS 100/3★/0 + 75/1★/3. QA fix: ang minced garlic ay nasa board habang hinihiwa ang onion/potato/carrot → nilipat sa counter sa pagitan ng board at chicken pile, mas siksik (`BuildCurryScene` 3b). Shots: `TestReports/Curry/C6_playthrough/` (11, 14 = malinis na board).
+- [x] C6 UI parity — DONE 2026-11-23 run17 (commits b392a03, 0b6e7aa), ayon sa sagot ni Niel: (a) minced garlic = matte cream
+      (0.93,0.86,0.62) sa Adobo + Curry (`FixMincedGarlicColor.cs`, menu "Fix Minced Garlic Colour"; tinatawag din ng
+      BuildSlicedIngredients); (b) result card 16° SA ITAAS ng tingin (`ScoreHUD.resultLiftDeg`) → kita ang inilapag na ulam;
+      QA #1 nakitang tinatakpan pa rin ng huling gas pop-up ang ulam → `SafetyMonitor.completeLift` 0.20 m (itinataas ang
+      pop-up kapag tapos na ang recipe) + itinatago ang SCORE pill pagka-complete (natatakpan nito ang title ng pop-up).
+      Curry PASS 100/3★/0 + 75/1★/3, Adobo PASS 100/3★/0 + 75/1★/3. QA re-review: walang high/medium; goals 1-3 YES.
+      Shots: `TestReports/Curry/C6c_curry/`, `TestReports/Curry/C6c_adobo/`. HINDI natapos: Sinigang PlaythroughTest
+      (nawalan ng focus ang Unity, inabot ng 90 min) → patakbuhin sa simula ng susunod na run (shared SafetyMonitor/ScoreHUD).
+      (luma) 2026-11-20 run15 (commit 99b8bb1): `UIParityCheck` Curry = PASS (61 props, 0 diff, 0 rule; menu Tools → Monster Chef → Curry → UI Parity Check). Curry PlaythroughTest PASS 100/3★/0 + 75/1★/3, Adobo PASS 100/3★/0 + 75/1★/3. QA fix: ang minced garlic ay nasa board habang hinihiwa ang onion/potato/carrot → nilipat sa counter sa pagitan ng board at chicken pile, mas siksik (`BuildCurryScene` 3b). Shots: `TestReports/Curry/C6_playthrough/` (11, 14 = malinis na board).
       KULANG (QA, shared sa Adobo — tanong kay Niel sa ibaba): (a) mukhang "bubog" ang minced garlic model (puting angular bits); (b) ang inilapag na ulam ay natatakpan ng "PINATAY ANG GAS" pop-up at ng result card (pareho sa Adobo 16/18.png); (c) maliit ang result card sa laptop mode (pareho sa Adobo; ayon sa CLAUDE.md, husgahan sa VR view).
 - [x] C7 CurryPrepScene — 2026-11-20 run15 (commit 5857b4c, WIP): `Assets/Editor/BuildCurryPrepScene.cs` (menu Curry → Build Curry Prep Scene) — kopya ng AdoboPrepScene, +Patis sa shelf, 13 required, 2×7 slots, 2-column checklist; MainMenu Curry → CurryPrepScene → NEXT → CurryScene. `PrepTest.RunCurry()` PASS 13/13, 3/3 distractor MALI, GOOD JOB, NEXT → CurryScene. Shots: `TestReports/Curry/C7_prep/`.
       KULANG: (1) `PrepLevelManager` fix (itago ang HUD card kapag lumabas ang GOOD JOB panel — 3 panel nagpapatong sa 11–13.png) ay HINDI pa na-compile/natest (napuno ang C: drive); (2) i-run ulit: Curry + Adobo + Sinigang PrepTest; (3) ulitin ang QA review; (4) iba pang QA notes: Plate sa kamay malaki/baligtad (10.png), maliit na teksto sa GOOD JOB panel.
@@ -158,6 +200,7 @@ CoconutMilk, CurryPowder, LiverSpread, TomatoSauce, Beef, BellPepper, Egg …).
 - [x] C8 final — DONE 2026-11-23: Curry PlaythroughTest PASS (100/3★/0, 75/1★/3), Sinigang PASS (100/3★/0, 75/1★/3), Adobo PASS (100/3★/0, 75/1★/3), 3 PrepTest PASS, CLAUDE.md bagong section "Curry (Level 1 prep + Level 2 cooking)". Shots: `TestReports/Curry/C8_playthrough/`. NOTE: C6 ay `[ ]` pa rin — naghihintay ng sagot ni Niel sa 2 QA tanong (garlic "bubog", result card sa harap ng ulam). SUSUNOD: desisyon ni Niel — i-merge ang nightly/sinigang sa main; tapos Kaldereta (recipe proposal muna).
 
 ## Log (pinakabago sa itaas)
+- 2026-11-23 20:08-21:40 (loop run17) — C6 TAPOS (b392a03, 0b6e7aa): cream garlic, result card + huling pop-up sa itaas ng ulam, SCORE pill nakatago pagka-complete. Curry + Adobo PlaythroughTest PASS (2× bawat isa). QA (Sonnet) 2 beses → walang high/medium. Kaldereta recipe proposal → "Mga tanong para kay Niel" (walang build). Sinigang regression HINDI natapos (Unity nawawalan ng focus → hindi tumatakbo ang delayCall/Play; inabot ng 90 min, pinahinto ko ang Play bago mag-checkout main). Usage: weekly 23→28%, 5-hour 3→43%. Ulat: `TestReports/Nightly/2026-11-23-run17.md`.
 - 2026-11-23 02:00-03:05 (loop run16) — C7 + C8 TAPOS (commit 11709af + CLAUDE.md/progress commit). Lahat ng test PASS (Curry/Sinigang/Adobo Playthrough + 3 PrepTest). PANGANIB: dalawang loop session ang sabay na tumakbo — ang isa (02:04) ay nakakita ng isPlaying=true (ang test ko) at nag-checkout ng main habang bukas ang Editor → nawala ang CurryPrepScene sa disk; ibinalik ko sa nightly/sinigang at nag-Refresh, walang nasira. Usage: weekly 8→12%, 5-hour 3→37%. Ulat: `TestReports/Nightly/2026-11-23.md`.
 - 2026-11-23 02:00 (loop madaling-araw) — HINDI nagsimula: Unity (binuksan ko 1x, wala pang bukas) ay isPlaying=true. Walang ginalaw. Usage: weekly 8%, 5-hour 3%. Ulat: `TestReports/Nightly/2026-11-23-madaling-araw.md`.
 - 2026-11-20 20:00-21:05 (loop run15) — C6 code + C7 WIP. Commits 99b8bb1, 5857b4c. UI parity Curry PASS; Curry + Adobo PlaythroughTest PASS; Curry PrepTest PASS 13/13; Sinigang PrepTest PASS (12/12). HUMINTO: puno ang C: drive (0 MB libre, 238 GB) — hindi na makapag-compile/test ang Unity nang ligtas. Binura ko lang ang mga PNG sa `TestReports/PlaythroughTest/` na eksaktong kopya ng `TestReports/Curry/C6_playthrough/` (36 MB) para makapag-commit. Usage: weekly 45→47%, 5-hour 30→47%. Ulat: `TestReports/Nightly/2026-11-20.md`.
