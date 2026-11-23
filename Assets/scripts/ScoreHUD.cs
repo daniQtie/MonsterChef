@@ -63,7 +63,13 @@ public class ScoreHUD : MonoBehaviour
         {
             // Let the last safety pop-up (e.g. "TAMA! PINATAY ANG GAS" / "NAKALIMUTANG PATAYIN ANG GAS")
             // finish first — the card used to spawn on top of it and both became unreadable.
-            if (completeAt < 0f) completeAt = Time.time;
+            if (completeAt < 0f)
+            {
+                completeAt = Time.time;
+                // C6 QA: the last safety pop-up is lifted above the placed dish (SafetyMonitor.completeLift)
+                // and would sit under this pill; its title already carries the (-10), so hide the pill now.
+                foreach (Transform ch in transform) ch.gameObject.SetActive(false);
+            }
             var sm = SafetyMonitor.Instance;
             bool popupBusy = sm != null && sm.IsPopupShowing;
             if (!popupBusy || Time.time - completeAt > maxWaitForPopup) ShowResult();
