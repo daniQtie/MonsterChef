@@ -27,6 +27,9 @@ EditorBuildSettings:
     path: Assets/Scenes/CurryScene.unity
     guid: 721c0ce422bac994fa8d00ed0adecc40
   - enabled: 1
+    path: Assets/Scenes/KalderetaPrepScene.unity
+    guid: 8b11920f7a1fb1942848480ff0b70d38
+  - enabled: 1
     path: Assets/Scenes/KalderetaScene.unity
     guid: d346d2b994e34724fb064056622e7c32
   - enabled: 1
