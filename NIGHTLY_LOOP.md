@@ -4,6 +4,13 @@ Ito ang sinusunod ng 8 PM scheduled task. Si Niel lang ang puwedeng magbago ng f
 State/memory: `NIGHTLY_PROGRESS.md`. Project rules: `CLAUDE.md`.
 
 ## 1. Bago magsimula (kapag may pumalya → huminto, isulat sa Log ng NIGHTLY_PROGRESS.md kung bakit)
+0. **LOCK FILE (UNANG-UNA, bago ang lahat ng iba; Niel 2026-11-25).** Isang loop lang ang puwedeng humawak sa repo + Unity.
+   - Tingnan ang `TestReports/Nightly/.loop.lock` (gitignored ang TestReports).
+   - Kapag MERON at ang `started` sa loob ay mas bata sa **2 oras** → may ibang loop na tumatakbo → HUWAG magsimula,
+     huwag galawin ang repo/Unity/branch (huwag ring mag-`git checkout`), isulat ang dahilan sa ulat, tapusin ang session.
+   - Kapag WALA, o mas matanda sa 2 oras (patay/crashed na loop) → isulat/palitan ito: isang linya
+     `started=<ISO oras> task=<pangalan ng scheduled task>`, tapos ituloy ang ibang checks.
+   - Kapag huminto ka dahil sa ibang check sa ibaba → burahin ang lock na IKAW ang gumawa bago tapusin.
 1. Tandaan ang oras ng simula. Kunin ang usage (`get_usage`): itala ang weekly % at 5-hour %.
    - Kapag weekly ≥ 85% o 5-hour ≥ 80% → huwag magsimula.
 2. Kapag bukas ang Unity (`tasklist` may `Unity.exe`): iwanan nakabukas, GAMITIN ito via Unity MCP
@@ -106,6 +113,8 @@ bago lagyan ng `[x]`:
 
 ## 6. Pagtatapos (LAGI, kahit huminto nang maaga)
 1. Commit ang natapos; `git checkout main` para bumalik si Niel sa main. **Iwanang BUKAS ang Unity** (huwag isara).
+   **HULING hakbang ng takbo (pagkatapos ng ulat at Log commit sa ibaba):** burahin ang `TestReports/Nightly/.loop.lock`
+   KUNG ikaw ang gumawa nito (pareho ang `task=`). Huwag burahin ang lock ng ibang loop.
 2. Isulat ang ulat sa `TestReports/Nightly/<YYYY-MM-DD>.md` (Taglish, tawagin si Niel sa pangalan):
    - **Bakit huminto:** aling stop condition sa section 4 ang tumama (o aling "Bago magsimula" check ang pumalya).
    - Ano ang natapos (commit hashes) at ano ang `KULANG` pa; test results (exit codes).
