@@ -64,6 +64,21 @@ public static class BuildKalderetaPrepScene
         var water = Add(KalderetaProps.WaterPitcher(), "Water", shelf.transform, new Vector3(0.40f, 1.696f, 0f), shelf.transform);
         BuildSinigangScene.SetupPitcherHandle(water);
 
+        // Fridge: the Chili distractor sat right ABOVE the Beef (bottom shelf) → GRAB while looking down at the
+        // Beef picked the Chili (PrepTest run18). Swap the two spots (Chili on the bottom, like the Sinigang prep).
+        {
+            IngredientInteractable beefI = null, chiliI = null;
+            foreach (var ii in Object.FindObjectsByType<IngredientInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            { if (ii.ingredientName == "Beef") beefI = ii; else if (ii.ingredientName == "Chili") chiliI = ii; }
+            if (beefI != null && chiliI != null)
+            {
+                var bb = BuildAdoboPrepScene.WorldBounds(beefI.gameObject); var cb = BuildAdoboPrepScene.WorldBounds(chiliI.gameObject);
+                Vector3 beefBottom = new Vector3(bb.center.x, bb.min.y, bb.center.z), chiliBottom = new Vector3(cb.center.x, cb.min.y, cb.center.z);
+                BuildSinigangScene.PlaceAt(beefI.gameObject, chiliBottom);
+                BuildSinigangScene.PlaceAt(chiliI.gameObject, beefBottom);
+            }
+        }
+
         // ── 2. Manager ──
         var mgr = Object.FindFirstObjectByType<PrepLevelManager>();
         if (mgr == null) throw new System.Exception("Walang PrepLevelManager");
