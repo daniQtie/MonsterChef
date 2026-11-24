@@ -75,24 +75,43 @@ public class StirCameraLock : MonoBehaviour
             else chopEngaged = true;
         }
 
+        // Remember the rig's own (un-locked) local position while free. The lock below writes the rig's
+        // WORLD position; without restoring this on release the head stayed at the POV anchor offset
+        // (~1 m from the body, 1.84 m high) after stirring/chopping — Kaldereta K3: the served dish was
+        // set down outside the north wall because the camera was floating behind the stove.
+        if (blend <= 0.001f && anchor == null && !overriding) baseLocalPos = cameraRig.localPosition;
+
         float target = anchor != null ? 1f : 0f;
         float step = blendTime > 1e-3f ? Time.deltaTime / blendTime : 1f;
         blend = Mathf.MoveTowards(blend, target, step);
-        if (blend <= 0.001f || anchor == null) return;
+        if (blend <= 0.001f)
+        {
+            if (overriding) { cameraRig.localPosition = baseLocalPos; overriding = false; }
+            return;
+        }
 
-        // Capture the "free" pose (what HeadTracking/rig produced this frame) so we can
-        // blend smoothly from it into the anchor, and back out on release.
+        // Undo last frame's override, then capture the "free" pose (what HeadTracking/rig produced
+        // this frame) so we can blend smoothly from it into the anchor, and back out on release.
+        if (overriding) cameraRig.localPosition = baseLocalPos;
         freePos = cameraRig.position;
         freeRot = cameraRig.rotation;
 
-        Vector3 aPos = anchor.position; Quaternion aRot = anchor.rotation;
-        if (anchor == chopPovAnchor) CloseChopPose(ref aPos, ref aRot);
+        Vector3 aPos; Quaternion aRot;
+        if (anchor != null)
+        {
+            aPos = anchor.position; aRot = anchor.rotation;
+            if (anchor == chopPovAnchor) CloseChopPose(ref aPos, ref aRot);
+            lastAPos = aPos; lastARot = aRot;
+        }
+        else { aPos = lastAPos; aRot = lastARot; }   // releasing: blend back out from the last POV
 
         float e = Mathf.SmoothStep(0f, 1f, blend);
         cameraRig.SetPositionAndRotation(
             Vector3.Lerp(freePos, aPos, e),
             Quaternion.Slerp(freeRot, aRot, e));
+        overriding = true;
     }
+    Vector3 baseLocalPos, lastAPos; Quaternion lastARot = Quaternion.identity; bool overriding;
 
     [Header("Close-up while cutting (lean over the board)")]
     [Tooltip("Lean in over the ingredient on the board while chopping — close enough for the left " +

@@ -103,6 +103,7 @@ public static class BuildKalderetaScene
 
         // planar knife slices, one piece per required chop (recipe: beef 6, onion 4, potato 4, carrot 4)
         BuildSinigangScene.AddPlanarSlices(beef, null, 6, new Color(0.70f, 0.16f, 0.15f), "BeefInside");
+        BeefSlabs(beef);
         BuildSinigangScene.AddPlanarSlices(onion, "Bulb", 4, new Color(0.93f, 0.86f, 0.92f), "OnionInside");
         BuildSinigangScene.AddPlanarSlices(potato, null, 4, new Color(0.96f, 0.90f, 0.62f), "PotatoInside");
         BuildSinigangScene.AddPlanarSlices(carrot, null, 4, new Color(0.98f, 0.55f, 0.15f), "CarrotInside");
@@ -271,6 +272,43 @@ public static class BuildKalderetaScene
             Bit("Carrot" + i, carrot, 1.2f + i * 1.6f, 0.60f, new Vector3(0.014f, 0.012f, 0.014f), new Vector3(-12f, 50f * i, 6f));
         for (int i = 0; i < 3; i++)
             Bit("Pepper" + i, red, 2.0f + i * 2.1f, 0.35f, new Vector3(0.032f, 0.003f, 0.008f), new Vector3(0, 60f * i + 20f, 0));
+    }
+
+    /// K3 QA: the beef slices were smooth red spheres ("hotdog"). Make each one a flat, slightly irregular
+    /// slab that uses the raw-beef material (same texture as the whole steak), so the cut pieces read as meat.
+    static void BeefSlabs(GameObject beef)
+    {
+        var si = beef.GetComponent<SlicedIngredient>();
+        if (si == null || si.wholeRenderer == null) return;
+        var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        // plain raw-beef red (the steak texture's white fat stripes made the slabs read as bacon — QA run18)
+        // Re-QA: plain red read as "red blocks" → use a small window from the MIDDLE of the steak texture
+        // (the marbled red area of map_Kd, away from the fat rim / transparent bg) so each slab shows real meat grain.
+        var meat = KalderetaProps.M("BeefCut", new Color(0.85f, 0.75f, 0.75f), 0f, 0.35f);
+        var steakTex = si.wholeRenderer.sharedMaterial != null ? si.wholeRenderer.sharedMaterial.mainTexture : null;
+        if (steakTex != null)
+        {
+            meat.mainTexture = steakTex;
+            meat.mainTextureScale = new Vector2(0.20f, 0.20f);
+            meat.mainTextureOffset = new Vector2(0.62f, 0.58f);   // marbled red area (upper right of map_Kd)
+        }
+        else meat.color = new Color(0.52f, 0.11f, 0.10f);
+        EditorUtility.SetDirty(meat);
+        for (int i = 0; i < si.chunks.Count; i++)
+        {
+            var t = si.chunks[i]; if (t == null) continue;
+            var mf = t.GetComponent<MeshFilter>(); if (mf != null) mf.sharedMesh = cube;
+            foreach (var c in t.GetComponents<Collider>()) Object.DestroyImmediate(c);
+            var r = t.GetComponent<Renderer>(); if (r != null && meat != null) r.sharedMaterial = meat;
+            Vector3 s = t.localScale;
+            float k = 0.9f + 0.08f * (i % 3);                              // not all identical
+            t.localScale = new Vector3(s.x * 0.85f * k, s.y * 0.45f, s.z * 0.9f / k);   // thin slab
+            // the pile spot was seated for the full sphere height → drop the thinner slab onto the board
+            float drop = (s.y - t.localScale.y) * 0.5f * t.parent.lossyScale.y;
+            if (i < si.pieceOffsets.Count) si.pieceOffsets[i] += Vector3.down * drop;
+            t.localRotation = Quaternion.Euler(0f, (i * 23f) % 30f - 15f, 0f);
+        }
+        EditorUtility.SetDirty(si);
     }
 }
 #endif
