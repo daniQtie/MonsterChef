@@ -43,6 +43,15 @@ public static class UIParityCheck
             "FAIL — tingnan ang " + OUT_DIR + "/report.txt", "OK");
     }
 
+    [MenuItem("Tools/Monster Chef/Kaldereta/UI Parity Check (vs AdoboScene)")]
+    public static void MenuKaldereta()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        bool ok = Run("Assets/Scenes/KalderetaScene.unity");
+        EditorUtility.DisplayDialog("UI Parity Check (Kaldereta)", ok ? "PASS — walang pagkakaiba sa AdoboScene." :
+            "FAIL — tingnan ang " + OUT_DIR + "/report.txt", "OK");
+    }
+
     public static void RunFromCommandLine()
     {
         bool ok = false;

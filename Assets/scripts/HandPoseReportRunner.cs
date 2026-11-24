@@ -48,12 +48,16 @@ public class HandPoseReportRunner : MonoBehaviour
         string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         bool sinigang = sceneName.Contains("Sinigang");
         bool curry = sceneName.Contains("Curry");
+        bool kaldereta = sceneName.Contains("Kaldereta");
         string[] heldItems = sinigang
             ? new[] { "Onion", "Tomato", "Radish", "Water", "Pork", "Kangkong", "SinigangMix", "Patis" }
+            : kaldereta
+            ? new[] { "Beef", "Onion", "Potato", "Carrot", "TomatoSauce", "Water", "LiverSpread", "BellPepper", "Garlic" }
             : curry
             ? new[] { "Onion", "Potato", "Carrot", "Patis", "CurryPowder", "CoconutMilk", "BellPepper", "Chicken", "Garlic" }
             : new[] { "SoySauce", "Vinegar", "Garlic", "BayLeaves", "Chicken", "Pan" };
         var cutItems = sinigang ? new[] { "Onion", "Tomato", "Radish" }
+                     : kaldereta ? new[] { "Beef", "Garlic", "Onion", "Potato", "Carrot" }
                      : curry ? new[] { "Chicken", "Garlic", "Onion", "Potato", "Carrot" }
                      : new[] { "Garlic", "Chicken" };
         foreach (var n in heldItems)
@@ -69,7 +73,7 @@ public class HandPoseReportRunner : MonoBehaviour
 
         // ── chopping the chicken ──
         var knife = FindFirstObjectByType<KnifeGrabbable>();
-        if ((sinigang || curry) && rm != null && cut != null && knife != null && rm.CurrentStepType == RecipeManager.StepType.Cut)
+        if ((sinigang || curry || kaldereta) && rm != null && cut != null && knife != null && rm.CurrentStepType == RecipeManager.StepType.Cut)
         {
             // ── Sinigang / Curry: every Cut step ──
             grab.ForceGrabKnife(knife);
@@ -140,7 +144,7 @@ public class HandPoseReportRunner : MonoBehaviour
             if (AdoboServeToHand.HeldDish != null)
             {
                 Stand(new Vector3(0.3f, 0f, 1.0f), 180f);
-                yield return Look(25f, 1.0f); yield return Shot(sinigang ? "Lutong sinigang sa kamay" : curry ? "Lutong curry sa kamay" : "Lutong adobo sa kamay");
+                yield return Look(25f, 1.0f); yield return Shot(sinigang ? "Lutong sinigang sa kamay" : curry ? "Lutong curry sa kamay" : kaldereta ? "Lutong kaldereta sa kamay" : "Lutong adobo sa kamay");
             }
         }
 
