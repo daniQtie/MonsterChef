@@ -325,8 +325,26 @@ public class SafetyMonitor : MonoBehaviour
         popupUntil = Time.time + popupSeconds;
     }
 
+    [Tooltip("Once the dish is placed (recipe complete) the head-locked pop-up moves up by this much (m, rig space) " +
+             "so the dish the player is looking at stays visible under it (C6 QA, 2026-11-23).")]
+    public float completeLift = 0.20f;
+    Transform hudTf; Vector3 hudBasePos; bool hudLifted;
+
+    void LiftPopupWhenComplete()
+    {
+        if (washing || popupRoot == null) return;
+        bool want = rm != null && rm.IsComplete;
+        if (want == hudLifted) return;
+        if (hudTf == null) hudTf = popupRoot.GetComponentInParent<Canvas>(true)?.transform;
+        if (hudTf == null) return;
+        if (want) { hudBasePos = hudTf.localPosition; hudTf.localPosition = hudBasePos + Vector3.up * completeLift; }
+        else hudTf.localPosition = hudBasePos;
+        hudLifted = want;
+    }
+
     void UpdatePopup()
     {
+        LiftPopupWhenComplete();
         if (popupRoot == null || !popupRoot.activeSelf || Time.time < popupUntil) return;
         popupRoot.SetActive(false);
         ShowNext();

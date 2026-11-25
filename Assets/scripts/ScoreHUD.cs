@@ -23,6 +23,8 @@ public class ScoreHUD : MonoBehaviour
     public string menuScene = "MainMenu";
     [Tooltip("Result card pitch range (deg, + = below eye level). The card follows the gaze inside this range.")]
     public float resultMinPitch = -10f, resultMaxPitch = 30f;
+    [Tooltip("Degrees the result card sits ABOVE the gaze, so the placed dish under it stays visible.")]
+    public float resultLiftDeg = 16f;
 
     static readonly Color Gold = new Color(1f, 0.83f, 0.35f);
     static readonly Color Red  = new Color(1f, 0.35f, 0.30f);
@@ -61,7 +63,13 @@ public class ScoreHUD : MonoBehaviour
         {
             // Let the last safety pop-up (e.g. "TAMA! PINATAY ANG GAS" / "NAKALIMUTANG PATAYIN ANG GAS")
             // finish first — the card used to spawn on top of it and both became unreadable.
-            if (completeAt < 0f) completeAt = Time.time;
+            if (completeAt < 0f)
+            {
+                completeAt = Time.time;
+                // C6 QA: the last safety pop-up is lifted above the placed dish (SafetyMonitor.completeLift)
+                // and would sit under this pill; its title already carries the (-10), so hide the pill now.
+                foreach (Transform ch in transform) ch.gameObject.SetActive(false);
+            }
             var sm = SafetyMonitor.Instance;
             bool popupBusy = sm != null && sm.IsPopupShowing;
             if (!popupBusy || Time.time - completeAt > maxWaitForPopup) ShowResult();
@@ -97,8 +105,10 @@ public class ScoreHUD : MonoBehaviour
             fwd.Normalize();
             // S6 - follow the gaze PITCH (clamped): after setting the dish down the player looks ~35° down,
             // and an eye-level card sat 36° above the view centre (title + score cut off at the top).
-            float pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg,
-                                      resultMinPitch, resultMaxPitch);   // + = looking down
+            // C6 (Niel, 2026-11-23): lift the card resultLiftDeg ABOVE the gaze so the dish that was just
+            // set down (at the view centre) stays visible under the card.
+            float pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg
+                                      - resultLiftDeg, resultMinPitch, resultMaxPitch);   // + = looking down
             Vector3 dir = Quaternion.AngleAxis(pitch, Vector3.Cross(Vector3.up, fwd)) * fwd;
             resultCard.transform.SetPositionAndRotation(cam.transform.position + dir * 1.3f,
                                                         Quaternion.LookRotation(dir, Vector3.up));

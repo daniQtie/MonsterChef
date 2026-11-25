@@ -121,6 +121,13 @@ public static class HandPoseReport
         StartRun("Assets/Scenes/CurryScene.unity");
     }
 
+    [MenuItem("Tools/Monster Chef/Hand Pose Report (Kaldereta)")]
+    public static void RunKaldereta()
+    {
+        if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; return; }
+        StartRun("Assets/Scenes/KalderetaScene.unity");
+    }
+
     [MenuItem("Tools/Monster Chef/Hand Pose Report (rebuild sheet only)")]
     public static void RebuildSheet() => BuildSheet(true);
 

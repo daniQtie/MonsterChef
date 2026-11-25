@@ -23,6 +23,9 @@ public static class PrepTest
     [MenuItem("Tools/Monster Chef/Curry/Prep Test (CurryPrepScene)")]
     public static void RunCurry() => Run("Assets/Scenes/CurryPrepScene.unity");
 
+    [MenuItem("Tools/Monster Chef/Kaldereta/Prep Test (KalderetaPrepScene)")]
+    public static void RunKaldereta() => Run("Assets/Scenes/KalderetaPrepScene.unity");
+
     [MenuItem("Tools/Monster Chef/Prep Test (AdoboPrepScene)")]
     public static void RunAdobo() => Run("Assets/Scenes/AdoboPrepScene.unity");
 

@@ -65,14 +65,26 @@ public class RecipeManager : MonoBehaviour
         new() { instruction = "Sinigang is done. Serve hot!",             requiredIngredient = "" }
     };
 
+    // Beef Kaldereta (Pinoy style) — approved by Niel 2026-11-23 (see NIGHTLY_PROGRESS.md):
+    // cooked in the KALDERO, water from the pitcher, no measure step, served on a PLATE.
     static readonly RecipeStep[] KalderetaSteps = {
-        new() { instruction = "Add Beef to the pot.",                     requiredIngredient = "Beef" },
+        new() { instruction = "Cut the Beef: carry it to the board, hold the knife, press CHOP x6.",    type = StepType.Cut, requiredIngredient = "Beef",   requiredQuantity = 6 },
+        new() { instruction = "Cut the Garlic: carry it to the board, hold the knife, press CHOP x6.",  type = StepType.Cut, requiredIngredient = "Garlic", requiredQuantity = 6 },
+        new() { instruction = "Cut the Onion: carry it to the board, hold the knife, press CHOP x4.",   type = StepType.Cut, requiredIngredient = "Onion",  requiredQuantity = 4 },
+        new() { instruction = "Cut the Potato: carry it to the board, hold the knife, press CHOP x4.",  type = StepType.Cut, requiredIngredient = "Potato", requiredQuantity = 4 },
+        new() { instruction = "Cut the Carrot: carry it to the board, hold the knife, press CHOP x4.",  type = StepType.Cut, requiredIngredient = "Carrot", requiredQuantity = 4 },
+        new() { instruction = "Saute: add the minced Garlic to the pot.", requiredIngredient = "Garlic" },
+        new() { instruction = "Add the sliced Onion.",                    requiredIngredient = "Onion" },
+        new() { instruction = "Add the Beef cubes.",                      requiredIngredient = "Beef" },
         new() { instruction = "Pour in the Tomato Sauce.",                requiredIngredient = "TomatoSauce" },
-        new() { instruction = "Add the Potato cubes.",                    requiredIngredient = "Potato" },
-        new() { instruction = "Add the Carrot slices.",                   requiredIngredient = "Carrot" },
+        new() { instruction = "Pour the Water into the pot.",             requiredIngredient = "Water" },
+        new() { instruction = "Simmer until the beef is tender (compressed). Wait...", type = StepType.Cook, duration = 12f },
+        new() { instruction = "Add the diced Potato.",                    requiredIngredient = "Potato" },
+        new() { instruction = "Add the diced Carrot.",                    requiredIngredient = "Carrot" },
         new() { instruction = "Stir in the Liver Spread.",                requiredIngredient = "LiverSpread" },
-        new() { instruction = "Add Bell Pepper.",                         requiredIngredient = "BellPepper" },
-        new() { instruction = "Simmer until tender. Serve!",              requiredIngredient = "" }
+        new() { instruction = "Add the Bell Pepper.",                     requiredIngredient = "BellPepper" },
+        new() { instruction = "Stir the pot — CLICK to start, CLICK again to stop.", type = StepType.Stir, duration = 3f },
+        new() { instruction = "Kaldereta is done. Serve hot!",            requiredIngredient = "" }
     };
 
     // Chicken Curry (Pinoy style) — approved by Niel 2026-11-19 (see NIGHTLY_PROGRESS.md):

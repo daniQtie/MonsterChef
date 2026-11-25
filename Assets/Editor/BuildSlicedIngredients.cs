@@ -84,6 +84,7 @@ public static class BuildSlicedIngredients
             if (garlic != null)
             {
                 BuildAssembly(garlic, garlicSrc, SlicedIngredient.Mode.Mince, fitTargetSize: 0.08f);
+                FixMincedGarlicColor.ApplyToOpenScene();   // cream, not the FBX's glassy white (C6 QA)
                 changed = true;
             }
             else
