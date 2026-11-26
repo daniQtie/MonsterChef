@@ -1,0 +1,14 @@
+TUTORIAL VIDEOS - plug and play
+
+Ilagay dito ang 4 na video na may EKSAKTONG pangalang ito (lowercase):
+
+    adobo.mp4
+    sinigang.mp4
+    kaldereta.mp4
+    curry.mp4
+
+Format: MP4, H.264 video + AAC audio, 720p (1280x720) o mas mababa, 1-2 minuto bawat isa (mga 10-20 MB).
+Pagkatapos ilagay: i-build ulit ang APK. Walang kailangang baguhin sa Unity scene o code.
+
+Nasa MainMenu ang button na "TUTORIAL (VIDEO)" (nasa ibaba ng view; tingnan nang 2 segundo o pindutin ang B/GRAB).
+Kung gusto ng ibang pangalan ng file: palitan ang `Keys` sa Assets/scripts/TutorialVideo.cs.
