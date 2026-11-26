@@ -164,7 +164,7 @@ public class TutorialVideo : MonoBehaviour
 
     void BuildLaunch()
     {
-        launchCanvas = MakeCanvas("Tutorial_Launch", new Vector2(520, 90), new Vector3(0f, -0.42f, HudDist));
+        launchCanvas = MakeCanvas("Tutorial_Launch", new Vector2(520, 90), new Vector3(0f, -0.52f, HudDist));
         MakeButton(launchCanvas.transform, "TUTORIAL (VIDEO)", Vector2.zero, new Vector2(520, 90), OpenChoice, new Color(0.55f, 0.2f, 0.1f, 0.95f));
     }
 

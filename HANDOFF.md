@@ -112,6 +112,10 @@ Project ID `monsterchef-admin`. Auth: Email/Password + Google. Services: Auth, F
 - Mga lumang ulat/eksperimento sa root (`*_report.md`, `*.py` Blender scripts, `*.txt` pose dumps) — historical lang, hindi kailangan sa pag-aayos.
 - Recipe steps: `RecipeManager.cs` (Adobo, `SinigangSteps`, `CurrySteps`, `KalderetaSteps`).
 
+## MainMenu background (higanteng kusina)
+
+`Assets/Editor/BuildMainMenuKitchen.cs` (menu `Tools -> Monster Chef -> Build Main Menu Giant Kitchen`) ang gumagawa ng root na `MenuGiantKitchen`: totoong sukat ng kusina na pinalaki ng 5x para magmukhang maliit ang player. Idempotent; materials sa `Assets/Materials/MainMenu/`. Para magbago ng gamit o kulay, i-edit ang builder at patakbuhin ulit.
+
 ## Tutorial videos (plug-and-play)
 
 `Assets/scripts/TutorialVideo.cs`: self-installing sa MainMenu (walang scene edit), world-fixed na gaze buttons. Ilagay ang `adobo.mp4`, `sinigang.mp4`, `kaldereta.mp4`, `curry.mp4` sa `Assets/StreamingAssets/Tutorials/` at i-build ulit ang APK. Walang video = "MALAPIT NA!" ang lalabas. Gagawin ang mga video pagkatapos ng defense (mga December 2026). Na-test sa Editor; hindi pa sa phone.
