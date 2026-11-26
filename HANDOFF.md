@@ -112,6 +112,10 @@ Project ID `monsterchef-admin`. Auth: Email/Password + Google. Services: Auth, F
 - Mga lumang ulat/eksperimento sa root (`*_report.md`, `*.py` Blender scripts, `*.txt` pose dumps) — historical lang, hindi kailangan sa pag-aayos.
 - Recipe steps: `RecipeManager.cs` (Adobo, `SinigangSteps`, `CurrySteps`, `KalderetaSteps`).
 
+## Tutorial videos (plug-and-play)
+
+`Assets/scripts/TutorialVideo.cs`: self-installing sa MainMenu (walang scene edit), world-fixed na gaze buttons. Ilagay ang `adobo.mp4`, `sinigang.mp4`, `kaldereta.mp4`, `curry.mp4` sa `Assets/StreamingAssets/Tutorials/` at i-build ulit ang APK. Walang video = "MALAPIT NA!" ang lalabas. Gagawin ang mga video pagkatapos ng defense (mga December 2026). Na-test sa Editor; hindi pa sa phone.
+
 ## 10. Mga susunod na hakbang
 
 1. **Phone/VR box test** ng lahat ng 4 recipe (Level 1 at 2) → ayusin ang lalabas na bugs.

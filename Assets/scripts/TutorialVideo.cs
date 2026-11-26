@@ -50,7 +50,7 @@ public class TutorialVideo : MonoBehaviour
     // ---------------------------------------------------------------------------------------------------------
 
     Camera cam;
-    Transform rig;
+    Vector3 origin;   // mata ng player sa simula; WORLD-FIXED ang mga panel (kung head-locked, hindi matatamaan ng gaze)
     GameObject launchCanvas, choiceCanvas, playerCanvas;
     VideoPlayer vp;
     RenderTexture rt;
@@ -66,8 +66,7 @@ public class TutorialVideo : MonoBehaviour
         yield return null;   // let VRStereoRig / CardboardLensView finish their Awake/Start
         cam = Camera.main;
         if (cam == null) { Debug.LogWarning("[TutorialVideo] no Camera.main"); yield break; }
-        var rigGO = GameObject.Find("CameraRig");
-        rig = rigGO != null ? rigGO.transform : cam.transform;
+        origin = cam.transform.position;
         white = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, Texture2D.whiteTexture.width, Texture2D.whiteTexture.height), new Vector2(0.5f, 0.5f));
 
         BuildLaunch();
@@ -93,13 +92,13 @@ public class TutorialVideo : MonoBehaviour
     GameObject MakeCanvas(string name, Vector2 size, Vector3 localPos)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
-        go.transform.SetParent(rig, false);
+        go.transform.SetParent(transform, false);   // ang TutorialVideo GO ay nasa (0,0,0)
         var c = go.GetComponent<Canvas>();
         c.renderMode = RenderMode.WorldSpace;
         c.worldCamera = cam;
         var rt2 = (RectTransform)go.transform;
         rt2.sizeDelta = size;
-        rt2.localPosition = localPos;
+        rt2.position = origin + localPos;
         rt2.localRotation = Quaternion.identity;
         rt2.localScale = Vector3.one * Scale;
         return go;
@@ -165,8 +164,8 @@ public class TutorialVideo : MonoBehaviour
 
     void BuildLaunch()
     {
-        launchCanvas = MakeCanvas("Tutorial_Launch", new Vector2(360, 90), new Vector3(0f, -0.42f, HudDist));
-        MakeButton(launchCanvas.transform, "TUTORIAL (VIDEO)", Vector2.zero, new Vector2(360, 90), OpenChoice, new Color(0.55f, 0.2f, 0.1f, 0.95f));
+        launchCanvas = MakeCanvas("Tutorial_Launch", new Vector2(520, 90), new Vector3(0f, -0.42f, HudDist));
+        MakeButton(launchCanvas.transform, "TUTORIAL (VIDEO)", Vector2.zero, new Vector2(520, 90), OpenChoice, new Color(0.55f, 0.2f, 0.1f, 0.95f));
     }
 
     void BuildChoice()
@@ -338,7 +337,8 @@ public class TutorialVideo : MonoBehaviour
     void NoVideo(string key)
     {
         screen.color = Color.black;
-        status.text = "WALA PANG VIDEO\n\nIlagay ang  " + key + Extension + "\nsa  Assets/StreamingAssets/" + Folder + "/\nat i-build ulit ang APK.";
+        status.text = "MALAPIT NA!\n\nIhahanda pa ang tutorial video na ito.";
+        Debug.Log("[TutorialVideo] walang video: Assets/StreamingAssets/" + Folder + "/" + key + Extension);
     }
 
     void TogglePause()
