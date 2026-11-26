@@ -2,7 +2,7 @@
 
 > Basahin ito UNA. Ito ang entry point para sa kahit anong AI (o developer) na magpapatuloy o mag-aayos ng project.
 > Huling update: **2026-11-26**. Ang detalyadong technical reference ay nasa [`CLAUDE.md`](CLAUDE.md) (480 linya) — gamitin ito pagkatapos nito.
-> Ang `PROJECT_OVERVIEW.md` ay **luma na** (2026-11-07, sinasabing "ilagay lang ang sangkap" ang 3 recipe — hindi na totoo).
+> Binura na ang lumang `PROJECT_OVERVIEW.md` (luma at nakakalito); ang HANDOFF.md at CLAUDE.md na ang source of truth.
 
 ## 1. Ano ang project
 
